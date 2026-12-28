@@ -1,0 +1,8 @@
+{
+  "name": "style-lead",
+  "role": "manager",
+  "description": "風格管理者，art-director 派工。Use when 版面分配已定、需要定色盤、字體、間距、圓角等 token 風格時；關鍵詞：風格、色盤、字體、token、style-lead。不做版型選型（layout-lead）、不做圖案（art-director-patt",
+  "cli": "scripts/style-lead.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

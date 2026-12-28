@@ -1,0 +1,8 @@
+{
+  "name": "copy-headline",
+  "role": "manager",
+  "description": "撰寫首屏主張句。Use when 需要首屏主張句或 sentence 文案演示，且段落與情緒強度已定時；關鍵詞：主張句、sentence、首屏文案、copy-headline。按鈕標籤事實句走 copy-ui，不選版面、不定段落、不寫長文。",
+  "cli": "scripts/copy-headline.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

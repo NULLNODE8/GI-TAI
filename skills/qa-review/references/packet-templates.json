@@ -1,0 +1,56 @@
+{
+  "art_director_valid_example": {
+    "type": "art-director",
+    "stage": "recipe",
+    "prevStageApproved": true,
+    "owner": "layout-lead",
+    "skillPath": ".agents/skills/layout-lead/SKILL.md",
+    "artifactTarget": "out/index.html#hero,features,pricing",
+    "boundaryToken": "boundary-token_demo_20261227_art-director",
+    "goal": "為首頁三段落選定互不重複的白模型骨架與容量對映",
+    "constraints": [
+      "整頁最多 1 個主視覺峰值（hero）",
+      "相鄰兩段不得重複相同版型骨架",
+      "手機預設單欄、禁止四處左線"
+    ],
+    "inputs": [
+      "packets/content-plan-plan.json",
+      "outsource/art-director/recipes-compact.md"
+    ],
+    "source": "content-plan 定版總盤 + art-director-ledger boundary-token",
+    "acceptance": "node .agents/skills/qa-review/scripts/audit-html.mjs out/index.html --json exit 0 且截圖可見三段不同結構",
+    "deadline": "本輪完成，退件僅補退回項",
+    "sections": [
+      { "id": "hero", "weight": "strong", "peak": true, "recipe": "巨字壓圖", "executor": "layout-lead" },
+      { "id": "features", "weight": "medium", "peak": false, "recipe": "左文右圖", "executor": "layout-lead" },
+      { "id": "pricing", "weight": "light", "peak": false, "recipe": "價格方案", "executor": "layout-lead" }
+    ]
+  },
+  "motion_director_valid_example": {
+    "type": "motion-director",
+    "owner": "motion-director",
+    "skillPath": ".agents/skills/motion-director/SKILL.md",
+    "artifactTarget": "out/index.html#hero,cta,admin-table",
+    "boundaryToken": "boundary-token_demo_20261227_motion-director",
+    "mood": "calm",
+    "goal": "配置首頁進場峰值與按鈕互動節奏，後台表單維持靜止克制",
+    "constraints": [
+      "僅動畫化 transform 與 opacity",
+      "零 infinite 循環、必備 prefers-reduced-motion",
+      "總進場序列 <= 2500ms、後台強度 <= 1"
+    ],
+    "inputs": [
+      "packets/layout-lead.json",
+      ".agents/skills/motion-director/references/executors/enter.md",
+      ".agents/skills/motion-director/references/executors/interact.md"
+    ],
+    "source": "art-director 槽位定版 + motion-director-ledger boundary-token",
+    "acceptance": "node .agents/skills/qa-review/scripts/audit-html.mjs out/index.html --json exit 0 且中途幀數值已附",
+    "deadline": "本輪完成，退件僅補退回項",
+    "sections": [
+      { "id": "hero", "role": "hero", "firstAction": "進場", "executor": "enter", "intensity": 3, "durationMs": 600, "delayMs": 0 },
+      { "id": "cta", "role": "button", "firstAction": "點擊", "executor": "interact", "intensity": 1, "durationMs": 180, "delayMs": 0 },
+      { "id": "admin-table", "role": "admin", "firstAction": "狀態變化", "executor": "ambient", "intensity": 1, "durationMs": 200, "delayMs": 0 }
+    ]
+  }
+}

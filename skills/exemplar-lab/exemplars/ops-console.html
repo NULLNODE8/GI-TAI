@@ -1,0 +1,160 @@
+<style data-token-align="20261227">/* spec-truth token 對齊：spacing-tokens／TYPE_LADDER／TOKEN_DEFS 正本值，勿手改 */
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--page-margin:24px;--section-pad-y:48px;--section-gap:48px;--header-pad-y:16px;--card-pad:24px;--element-gap:16px;--grid-gap:24px;--title-gap:24px;--inline-gap:12px;--type-caption:13px;--type-body:16px;--type-title:16px;--type-heading:20px;--type-display:44px;--duration-ui:190ms;--r-sm:6px;--cjk-body-line-height:1.8;--cjk-body-letter-spacing:.03em;--cjk-title-line-height:1.375;--cjk-title-letter-spacing:.1em;--cjk-paragraph-gap:1.4em;--accent-area-max:10%;--fluorescent-area-max:5%;--structure:var(--ink,#141414);--font-display:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;--font-body:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+@media(max-width:640px){:root{--page-margin:20px;--section-pad-y:32px;--section-gap:32px;--header-pad-y:12px;--card-pad:16px;--element-gap:12px;--grid-gap:16px;--title-gap:16px;--inline-gap:8px}}
+
+:root{--fx-strength:1;--fx-duration:190ms;--fx-easing:cubic-bezier(.22,1,.36,1);--fx-direction:none;--fx-stagger:0ms;--fx-peak-hold:0ms;--fx-rhythm:落定歸零}
+</style><!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>tool-dashboard 白模</title><style>
+:root{--surface-0:#f6f6f4;--surface-1:#fff;--ink:#141418;--ink-muted:#62626a;--accent:#c93a12;--accent-soft:#fbe9e2;--ok:#177245;--ok-soft:#e2f2e8;--warn:#9a6a00;--warn-soft:#f7ecd2;--hairline:rgba(20,20,24,.13);--font-sans:"Inter","Noto Sans TC",sans-serif;--font-mono:"IBM Plex Mono",monospace;--fs-body:15px;--fs-meta:13px;--fs-h1:22px;--radius:12px;--dur-ui:160ms;--ease:cubic-bezier(.16,1,.3,1);--pad:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--surface-0);color:var(--ink);font-family:var(--font-sans);font-size:var(--fs-body);line-height:1.55;padding-bottom:92px}
+header{position:sticky;top:0;z-index:5;background:var(--surface-1);box-shadow:0 6px 18px rgba(20,18,16,.07);display:flex;justify-content:space-between;align-items:center;padding:10px var(--pad)}
+h1{font-size:var(--fs-h1);margin:0}h1 small{display:block;color:var(--ink-muted);font-size:var(--fs-meta);font-weight:400}
+main{padding:var(--pad);display:grid;gap:14px;max-width:1200px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{color:var(--ink);background:var(--surface-1);border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:var(--radius);padding:14px;text-align:left;cursor:pointer}
+.stat b{font-family:var(--font-mono);font-size:26px;font-variant-numeric:tabular-nums;display:block}
+.stat span{color:var(--ink-muted);font-size:var(--fs-meta)}
+.stat.hot b{color:var(--accent)}
+.toolbar{background:var(--surface-1);border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:var(--radius);padding:12px;display:grid;gap:10px}
+.search{display:flex;gap:8px}
+input[type=search]{flex:1;min-width:0;border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:999px;padding:10px 16px;font-size:var(--fs-body);font-family:var(--font-sans);background:var(--surface-0);color:var(--ink)}
+select{border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:999px;padding:10px 12px;font-size:var(--fs-meta);background:var(--surface-1);color:var(--ink)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.tab{white-space:nowrap;background:var(--surface-0);color:var(--ink);border:0;box-shadow:0 2px 10px rgba(20,18,16,.08)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--surface-1)}
+.tab em{font-style:normal;font-family:var(--font-mono);opacity:.75}
+.bulk{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent-soft);border-radius:var(--radius);padding:10px 12px;font-size:var(--fs-meta)}
+.bulk.on{display:flex}
+.panel{background:var(--surface-1);border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:var(--radius);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px var(--pad);font-size:var(--fs-meta);color:var(--ink-muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;padding:13px var(--pad);align-items:center}.row:nth-child(even){background:var(--surface-0)}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.row .grow{flex:1;min-width:150px}.row small{color:var(--ink-muted);display:block;font-size:var(--fs-meta)}
+.row .amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{font-size:var(--fs-meta);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pill.wait{background:var(--warn-soft);color:var(--warn)}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.ship{background:var(--accent-soft);color:var(--accent)}
+.actions{display:flex;gap:6px;flex:none;margin-left:auto}
+button{background:var(--ink);color:var(--surface-1);border:0;border-radius:999px;padding:9px 16px;font-size:var(--fs-meta);font-family:var(--font-sans);cursor:pointer;transition:transform var(--dur-ui) var(--ease)}
+button:active{transform:scale(.97)}button.ghost{background:var(--surface-1);color:var(--ink);border:0;box-shadow:0 2px 10px rgba(20,18,16,.08)}
+button.accent{background:var(--accent)}button:disabled{opacity:.45;cursor:default}
+.empty{padding:36px var(--pad);text-align:center;color:var(--ink-muted)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface-1);box-shadow:0 -6px 18px rgba(20,18,16,.08);display:flex;gap:8px;padding:12px var(--pad);align-items:center}
+.dock .sum{flex:1;font-size:var(--fs-meta);color:var(--ink-muted)}.dock .sum b{color:var(--ink);font-family:var(--font-mono);font-size:17px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--surface-1);border-radius:999px;padding:10px 20px;font-size:var(--fs-meta);opacity:0;pointer-events:none;transition:opacity var(--dur-ui) var(--ease),transform var(--dur-ui) var(--ease)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.note{color:var(--ink-muted);font-size:var(--fs-meta);margin:0}
+.mode{display:flex;gap:8px}.mode button[aria-selected=true]{background:var(--accent)}
+.work{display:grid;gap:14px}.work h2{font-size:18px;margin:0}.work h3{font-size:15px;margin:0 0 8px}
+.cat-grid{display:grid;gap:10px}.cat{background:var(--surface-1);border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:var(--radius);padding:14px;text-align:left;color:var(--ink)}
+.cat b{font-size:17px}.cat span{display:block;color:var(--ink-muted);font-size:var(--fs-meta);margin-top:4px}
+form.panel{padding:var(--pad);display:grid;gap:12px}label.f{display:grid;gap:6px;font-size:var(--fs-meta);color:var(--ink-muted)}
+label.f input,label.f select,label.f textarea{border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:var(--radius);padding:11px 14px;font-size:var(--fs-body);font-family:var(--font-sans);background:var(--surface-0);color:var(--ink)}
+@media(min-width:820px){.cat-grid{grid-template-columns:repeat(3,1fr)}form.panel{grid-template-columns:1fr 1fr}form.panel .full{grid-column:1/-1}}
+@media(min-width:820px){.stats{grid-template-columns:repeat(4,1fr)}.toolbar{grid-template-columns:1fr auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header data-node="mod:nav/topbar"><h1>工具後台<small>本檔期結單 01/03・店主操作區</small></h1><button class=accent id=addBtn>＋ 新增商品</button></header>
+<main>
+<nav class=mode data-node="mod:nav/mode-switch" aria-label="管理區切換"><button data-mode=orders aria-selected=true>訂單管理</button><button data-mode=work aria-selected=false class=ghost>工作管理</button></nav>
+<div id=orderView style="display:grid;gap:14px">
+<section class=stats data-node="mod:stat/quad">
+<button class=stat data-goto=all><b id=stTotal>10</b><span>今日訂單</span></button>
+<button class="stat hot" data-goto=wait><b id=stWait>0</b><span>待核銷</span></button>
+<button class=stat data-goto=ok><b id=stAmt>NT$0</b><span>已核銷金額</span></button>
+<button class=stat data-goto=ship><b id=stShip>0</b><span>待出貨</span></button>
+</section>
+<section class=toolbar data-node="mod:toolbar/search-filter">
+<div class=search><input type=search id=q placeholder="搜尋訂單編號、末五碼、姓名" aria-label="搜尋訂單"><select id=sort aria-label="排序"><option value=new>最新優先</option><option value=amt>金額高到低</option><option value=old>最舊優先</option></select></div>
+<nav class=tabs id=tabs aria-label="狀態分頁">
+<button class=tab data-tab=all aria-selected=true>全部 <em></em></button>
+<button class=tab data-tab=wait aria-selected=false>待核銷 <em></em></button>
+<button class=tab data-tab=ok aria-selected=false>已核銷 <em></em></button>
+<button class=tab data-tab=ship aria-selected=false>待出貨 <em></em></button>
+<button class=tab data-tab=done aria-selected=false>已出貨 <em></em></button>
+</nav>
+<div class=bulk id=bulk data-node="mod:toolbar/bulk"><span id=bulkInfo>已選 0 筆</span><button class=accent id=bulkVerify>批量核銷</button><button class=ghost id=bulkShip>批量出貨</button><button class=ghost id=bulkClear>取消選取</button></div>
+</section>
+<section class=panel data-node="mod:list/action-rows">
+<div class=panel-head><label><input type=checkbox id=checkAll> 全選本頁</label><span id=listInfo></span></div>
+<div id=list></div>
+<div class=empty id=empty hidden>沒有符合的訂單，換個關鍵字或分頁試試。</div>
+</section>
+</div>
+<section id=workView class=work hidden data-node="mod:work/store">
+<h2>工作管理・檔期</h2>
+<div><h3>檔期分類</h3><div class=cat-grid id=catGrid></div></div>
+<form class=panel id=saleForm data-node="mod:form/new-sale">
+<h3 class=full>新增檔期</h3>
+<label class=f>檔期名稱<input required id=gName placeholder="例：範例聯名 聯名檔期"></label>
+<label class=f>分類<select id=gCat><option>範例產地代購</option><option>海外代購</option><option>電競周邊</option><option>美妝保養</option></select></label>
+<label class=f>結單時間<input type=datetime-local required id=gEnd></label>
+<label class=f>商品（每行一件，名稱 價格）<textarea id=gItems rows=3 placeholder="聯名外套 3280&#10;應援毛巾 680"></textarea></label>
+<button class="accent full" type=submit>建立檔期</button>
+</form>
+<div class=panel><div class=panel-head><span>檔期列表</span><span id=saleInfo></span></div><div id=saleList></div></div>
+</section>
+<p class=note>容量 sweet 20 列／soft 50／hard 100，超量 escalate 分頁＋搜尋。home layout。禁佔屏 Hero，操作區直出；禁止骨架示範交差，改用真操作區。</p>
+</main>
+<footer class=dock data-node="mod:nav/action-dock"><div class=sum>已選 <b id=dockCount>0</b> 筆・合計 <b id=dockAmt>NT$0</b></div><button class=ghost id=exportBtn>匯出出貨單</button><button class=accent id=dockVerify>核銷所選</button></footer>
+<div class=toast id=toast role=status></div>
+<script>
+const orders=[
+{id:"TLY-0010",name:"小美",code:"末五碼 12345",amt:4370,st:"wait"},{id:"TLY-0009",name:"阿哲",code:"末五碼 67890",amt:1280,st:"wait"},
+{id:"TLY-0008",name:"怡君",code:"截圖證明",amt:960,st:"wait"},{id:"TLY-0007",name:"大雄",code:"末五碼 24680",amt:2650,st:"ok"},
+{id:"TLY-0006",name:"小芬",code:"末五碼 13579",amt:780,st:"ship"},{id:"TLY-0005",name:"建宏",code:"末五碼 97531",amt:5120,st:"ship"},
+{id:"TLY-0004",name:"佳玲",code:"截圖證明",amt:1540,st:"ok"},{id:"TLY-0003",name:"志豪",code:"末五碼 86420",amt:640,st:"done"},
+{id:"TLY-0002",name:"淑惠",code:"末五碼 11223",amt:2990,st:"done"},{id:"TLY-0001",name:"俊傑",code:"末五碼 44556",amt:880,st:"wait"}];
+const label={wait:"待核銷",ok:"已核銷",ship:"待出貨",done:"已出貨"};
+let tab="all";const sel=new Set();
+const $=id=>document.getElementById(id);
+const money=n=>"NT$"+n.toLocaleString();
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)}
+function visible(){let r=orders.filter(o=>(tab==="all"||o.st===tab)&&(!q.value||(o.id+o.name+o.code).includes(q.value.trim())));
+ if(sort.value==="amt")r=[...r].sort((a,b)=>b.amt-a.amt);if(sort.value==="old")r=[...r].reverse();return r}
+function render(){const r=visible();
+ $("list").innerHTML=r.map(o=>`<div class=row data-node="mod:row/order"><input type=checkbox data-sel="${o.id}" ${sel.has(o.id)?"checked":""} aria-label="選取 ${o.id}"><div class=grow>${o.id}・${o.name}<small>${o.code}</small></div><span class=amt>${money(o.amt)}</span><span class="pill ${o.st}">${label[o.st]}</span><span class=actions>${o.st==="wait"?`<button class=accent data-act=verify data-id="${o.id}">核銷</button>`:""}${o.st==="ship"?`<button class=accent data-act=ship data-id="${o.id}">出貨</button>`:""}<button class=ghost data-act=view data-id="${o.id}">查看</button></span></div>`).join("");
+ $("empty").hidden=r.length>0;$("listInfo").textContent=`顯示 ${r.length} / ${orders.length} 筆`;
+ document.querySelectorAll("#tabs .tab").forEach(b=>{b.setAttribute("aria-selected",b.dataset.tab===tab);b.querySelector("em").textContent=b.dataset.tab==="all"?orders.length:orders.filter(o=>o.st===b.dataset.tab).length});
+ $("stWait").textContent=orders.filter(o=>o.st==="wait").length;
+ $("stShip").textContent=orders.filter(o=>o.st==="ship").length;
+ $("stAmt").textContent=money(orders.filter(o=>o.st!=="wait").reduce((s,o)=>s+o.amt,0));
+ const picked=orders.filter(o=>sel.has(o.id));
+ $("bulk").classList.toggle("on",picked.length>0);
+ $("bulkInfo").textContent=`已選 ${picked.length} 筆・${money(picked.reduce((s,o)=>s+o.amt,0))}`;
+ $("dockCount").textContent=picked.length;$("dockAmt").textContent=money(picked.reduce((s,o)=>s+o.amt,0));
+ $("dockVerify").disabled=!picked.some(o=>o.st==="wait")}
+function act(id,kind){const o=orders.find(x=>x.id===id);if(!o)return;
+ if(kind==="verify"&&o.st==="wait"){o.st="ship";toast(id+" 已核銷，轉待出貨")}
+ else if(kind==="ship"&&o.st==="ship"){o.st="done";toast(id+" 已出貨")}
+ else if(kind==="view"){toast(id+"・"+o.name+"・"+o.code+"・"+money(o.amt)+"・"+label[o.st])}
+ render()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.act)act(b.dataset.id,b.dataset.act);
+ if(b.dataset.tab){tab=b.dataset.tab;render()}
+ if(b.dataset.goto){tab=b.dataset.goto;render()}});
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.sel){e.target.checked?sel.add(e.target.dataset.sel):sel.delete(e.target.dataset.sel);render()}});
+$("checkAll").addEventListener("change",e=>{visible().forEach(o=>e.target.checked?sel.add(o.id):sel.delete(o.id));render()});
+$("q").addEventListener("input",render);$("sort").addEventListener("change",render);
+function bulk(kind){let n=0;orders.forEach(o=>{if(!sel.has(o.id))return;
+ if(kind==="verify"&&o.st==="wait"){o.st="ship";n++}if(kind==="ship"&&o.st==="ship"){o.st="done";n++}});
+ toast(n?`已${kind==="verify"?"核銷":"出貨"} ${n} 筆`:"所選沒有可處理的訂單");render()}
+$("bulkVerify").onclick=()=>bulk("verify");$("bulkShip").onclick=()=>bulk("ship");$("dockVerify").onclick=()=>bulk("verify");
+$("bulkClear").onclick=()=>{sel.clear();$("checkAll").checked=false;render()};
+$("exportBtn").onclick=()=>toast(sel.size?`已產生 ${sel.size} 筆出貨單（示範）`:"先選取要匯出的訂單");
+$("addBtn").onclick=()=>toast("新增商品（示範入口）");
+const sales=[{name:"範例聯名 聯名檔期",cat:"電競周邊",end:"01/03 23:59",items:12,st:"販售中"},{name:"範例城市美妝補貨檔期",cat:"美妝保養",end:"01/05 23:59",items:8,st:"販售中"},{name:"範例城市乙藥妝檔期",cat:"海外代購",end:"12/28 23:59",items:15,st:"已結單"}];
+function renderWork(){const cats=[...new Set(sales.map(g=>g.cat))];
+ $("catGrid").innerHTML=cats.map(c=>`<button class=cat data-cat="${c}"><b>${c}</b><span>${sales.filter(g=>g.cat===c).length} 檔・${sales.filter(g=>g.cat===c&&g.st==="販售中").length} 檔進行中</span></button>`).join("");
+ $("saleList").innerHTML=sales.map(g=>`<div class=row data-node="mod:row/sale"><div class=grow>${g.name}<small>${g.cat}・結單 ${g.end}・${g.items} 件商品</small></div><span class="pill ${g.st==="販售中"?"ok":"wait"}">${g.st}</span></div>`).join("");
+ $("saleInfo").textContent=sales.length+" 檔"}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.mode){document.querySelectorAll("[data-mode]").forEach(x=>{x.setAttribute("aria-selected",x===b);x.classList.toggle("ghost",x!==b)});
+  $("orderView").style.display=b.dataset.mode==="orders"?"grid":"none";$("workView").hidden=b.dataset.mode!=="work";
+  document.querySelector(".dock").style.display=b.dataset.mode==="orders"?"flex":"none"}
+ if(b.dataset.cat)toast(b.dataset.cat+"："+sales.filter(g=>g.cat===b.dataset.cat).length+" 檔")});
+$("saleForm").addEventListener("submit",e=>{e.preventDefault();
+ const items=$("gItems").value.split("\n").filter(s=>s.trim()).length;
+ sales.unshift({name:$("gName").value,cat:$("gCat").value,end:$("gEnd").value.replace("T"," "),items:items||1,st:"販售中"});
+ renderWork();toast("已建立檔期："+$("gName").value);e.target.reset()});
+renderWork();
+render();
+</script></html>

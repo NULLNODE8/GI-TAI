@@ -1,0 +1,8 @@
+{
+  "name": "live-proof",
+  "role": "manager",
+  "description": "live-proof 渲染畫布白模型：餵 effects 定義自動生成可點播畫布。關鍵詞：渲染畫布、效果牆、示範牆、canvas wall。交付效果批次必附畫布時觸發。",
+  "cli": "scripts/live-proof.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

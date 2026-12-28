@@ -1,0 +1,8 @@
+{
+  "name": "copy-ui",
+  "role": "manager",
+  "description": "撰寫介面文案。Use when 需要按鈕文案、標籤、事實句、價格時間名額限制、空狀態或錯誤訊息，且段落已定時；關鍵詞：按鈕文案、介面文案、標籤、事實句、空狀態、copy-ui。不寫首屏主張句（copy-headline）、不選版面（art-director）、不定段落（si",
+  "cli": "scripts/copy-ui.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

@@ -1,0 +1,1952 @@
+{
+  "name": "gi-tai-example-registry",
+  "version": "2026-12-28",
+  "note": "範例 registry：36 件 grade A 母體（layout/mod/fx/formula/node），定義與最小實作成對（implementation 指向 factors.html 對應卡）；全庫定義與實作在姊妹專案，輕量版刻意不附全庫。",
+  "count": 36,
+  "items": [
+    {
+      "uid": "layout:grid",
+      "name": "段落級格線版型（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 29,
+        "soft": 29,
+        "hard": 29,
+        "unit": "子體",
+        "escalateTo": [
+          "layout:grid"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "手機格欄預設單欄：two-column/auto-fit 手機退單欄，禁手機雙欄擠壓；bento 例外手機 2 欄重排、峰值滿寬（元件本體級距＋bento-relearn 畫布實測，2026-12-27 拍板）",
+        "sidebar 裁決：layout:grid/sidebar-shell 只管殼寬度與堆疊，側欄導覽內容歸 node:nav/sidebar、篩選內容歸 search；手機 aside 移主區上方或收 drawer",
+        "無真圖禁 70vh-100svh 空黑洞滿版段；內文欄寬不跟滿版拉寬",
+        "邊界：瀑布流正本 layout:grid/masonry（任意卡最短欄，2026-12-27 訓練升真子體）；mod:gallery/masonry 管照片牆本體不重登記；整頁段序歸 layout:launch/exemplars、間距值歸 spacing token、基線節奏歸 --baseline token/gate（grid-learn2）",
+        "左線排除：目前欄/選取不用 border-left，改底色/字重",
+        "手機一欄、容器 minmax(0,1fr) 防橫捲溢出",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "主流對齊參數（2026-12-27 主流盤點）：placeContent/placeItems 全家族參數，預設 start/stretch；offset 佔格留白是參數不開子體",
+        "order/push/pull gate：視覺序≠DOM 序時互動元件禁用（WCAG 1.3.2/2.4.3），純展示才准",
+        "named-areas gate：整頁骨架可用區名槽位表，區名須矩形、手機改字串不改 DOM",
+        "print gate：列印藏操作層、卡 break-inside:avoid、@page 邊距 15mm（E4）",
+        "齊平底座（2026-12-27 使用者拍板 GRID 全家功能齊平）：29 子體共用母體 layout:grid base 合約——自適應四層（數量/權重/容器/內容）、objectMotion/trigger、tone、容量門禁、真內容 stress、手機降級；機制專屬（峰值/座標/拖放/最短欄）不齊平。證明畫布 grid-parity/canvas.html",
+        "小卡寬分級（Dense/Broken 修復批實測）：sm<205px 文字區 66%/標籤 14px/物件 cap 29%；xs<165px 文字區 76%/標籤 13px/物件 23%/note 隱藏保留 title；標籤 keep-all+nowrap 不斷詞、溢出 ellipsis+title",
+        "transform 偏移 gate（Broken 根因）：帶 transform 偏移的卡，進場/微動畫不得用 transform fill 覆寫偏移——動畫只動物件層或用 translate 屬性分離",
+        "RTL gate：direction:rtl 下欄序鏡像、sticky 首欄改 right、偏移/出血用邏輯屬性（margin-inline/padding-inline）；grid-parity 畫布 ?rtl=1 實測（kanban 欄序鏡像、溢出 0）",
+        "原生 grid-lanes（CSS L3 草案、瀏覽器未支援）不追，JS 最短欄 masonry 替代——主流 48 項此項明標不齊",
+        "斷點/margin/gutter/safe-area token（主流盤點建議表，E4 未校準）：斷點 Material 600/840/1200、margin 16/20、gutter 四檔 0/8/16/32；safe-area token 已登記（2026-12-27 齊平批）：--safe-top/right/bottom/left = env(safe-area-inset-*,0px)，滿版段/底欄/橫滑容器 padding 用 max(16px,var(--safe-*))，grid-parity 畫布實測"
+      ],
+      "implementation": "factors.html#layout:grid"
+    },
+    {
+      "uid": "layout:site-base",
+      "name": "網站基礎引用架構",
+      "mother": "layout",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "shell-header",
+          "type": "slot",
+          "required": true,
+          "note": "node:nav/topbar"
+        },
+        {
+          "key": "main-sections",
+          "type": "slot",
+          "required": true,
+          "note": "段序預設可換內容不可拿掉基線"
+        },
+        {
+          "key": "shell-footer",
+          "type": "slot",
+          "required": true,
+          "note": "node:nav/footer"
+        },
+        {
+          "key": "conditional-packs",
+          "type": "slot",
+          "note": "依頁型開關"
+        }
+      ],
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "denied"
+      ],
+      "capacity": {
+        "axis": "sections",
+        "sweet": 6,
+        "soft": 9,
+        "hard": 12,
+        "unit": "段",
+        "escalateTo": [
+          "layout:launch/sequence"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "基線不可拿掉：baseline.required 必備14（a11y6/locale-format/error-page/theme-palette/seo title-description+robots/ops2/responsive-image）缺一 validate 擋下，只填差異不刪基線",
+        "條件包開了整包必備：commerce/account/notification/search/booking/admin/community/content/seo-entity/multilingual/public-indexable/telemetry/analytics/public-form/webfont/offline-pwa/backup/compliance-region 依頁型開關，開包缺件擋下",
+        "降級不回必備：language-switch/text-expansion 只在 multilingual、sitemap/og-card/canonical 只在 public-indexable、empty-state 只在動態列表/搜尋條件、share-card/theme-mode 選配；og-card 圖本體引用 share-card，public-indexable 開包 share-card 隨包必備不重造圖面",
+        "ops 必備參數化：perf-budget（LCP≤2.5s/CLS≤0.1 依 siteType）/security-headers（CSP 依第三方腳本、embeddable 參數）/responsive-image（含點陣圖生效、無圖空轉）缺一擋下",
+        "客服入口綁定：commerce/booking/account 包開啟即必備 mod:chat/support，node:nav/footer 以 contactEntry/serviceHours 參數化聯絡入口；交易/帳號頁與 mod:legal/page-error 須 1 次點擊內呈現有效聯絡方式與服務時間（不新子體）",
+        "法遵地區差異：非必要追蹤腳本須待同意閘門放行（mod:ops/hook-analytics consentGate 連動），並依地區輸出必備法務連結；地區規則矩陣擴充 mod:legal/banner-consent 與 privacy-settings，不新子體",
+        "邊界：決策槽歸 site-nodes、landing 段序歸 layout:launch/sequence、格線歸 layout:grid、整頁段序綁定歸各 layout 件；本件只打包引用不重登記子體",
+        "引用查不到擋下；seo title-description/robots 留必備（私密站也要 noindex）、structured-data/hreflang 與 public-indexable 三件條件包開了必備",
+        "左線排除：目前頁/選取不用 border-left，改底色/字重",
+        "手機一欄：段序手機單欄、topbar 第二列 sticky offset、overflow 0"
+      ],
+      "implementation": "factors.html#layout:site-base"
+    },
+    {
+      "uid": "layout:mindmap",
+      "name": "心智圖（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "root",
+          "type": "node",
+          "required": true,
+          "note": "根節點"
+        },
+        {
+          "key": "branch",
+          "type": "repeat",
+          "required": true,
+          "note": "母節點"
+        },
+        {
+          "key": "leaf",
+          "type": "repeat",
+          "note": "子節點"
+        },
+        {
+          "key": "note",
+          "type": "string",
+          "note": "節點備註"
+        },
+        {
+          "key": "collapsed",
+          "type": "state",
+          "note": "收合狀態，跨表達共用一份"
+        }
+      ],
+      "states": [
+        "expanded",
+        "collapsed",
+        "selected",
+        "zoomed"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 9,
+        "soft": 9,
+        "hard": 9,
+        "unit": "子體",
+        "escalateTo": [
+          "layout:mindmap/outline-dual"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "同一份樹資料切換表達不丟收合狀態",
+        "選取描邊用強調色不用左線（E1）",
+        "手機平移縮放、overflow 0",
+        "查不到子體 uid 擋下",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#layout:mindmap"
+    },
+    {
+      "uid": "layout:diagram",
+      "name": "圖解（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "actor",
+          "type": "repeat",
+          "note": "參與者"
+        },
+        {
+          "key": "step",
+          "type": "repeat",
+          "note": "步驟"
+        },
+        {
+          "key": "decision",
+          "type": "repeat",
+          "note": "決定點"
+        },
+        {
+          "key": "edge",
+          "type": "repeat",
+          "required": true,
+          "note": "有向連線"
+        },
+        {
+          "key": "label",
+          "type": "string",
+          "note": "邊標籤"
+        },
+        {
+          "key": "note",
+          "type": "string",
+          "note": "備註"
+        }
+      ],
+      "states": [
+        "selected",
+        "zoomed",
+        "panned"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 8,
+        "soft": 8,
+        "hard": 8,
+        "unit": "子體",
+        "escalateTo": [
+          "layout:diagram/flowchart"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "形狀即語意：圓起訖/方動作/菱形決定，不混用",
+        "箭頭必有方向，分支邊必標條件",
+        "選取描邊不用左線強調（E1）",
+        "手機一欄，圖可平移縮放不縮字",
+        "查不到子體 uid 擋下",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#layout:diagram"
+    },
+    {
+      "uid": "mod:chart",
+      "name": "圖表（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "title",
+          "type": "string",
+          "required": true,
+          "note": "圖表標題"
+        },
+        {
+          "key": "axisX",
+          "type": "axis",
+          "note": "類別/量化軸"
+        },
+        {
+          "key": "axisY",
+          "type": "axis",
+          "note": "數值軸"
+        },
+        {
+          "key": "series",
+          "type": "repeat",
+          "required": true,
+          "note": "資料系列"
+        },
+        {
+          "key": "legend",
+          "type": "legend",
+          "note": "圖例，開關系列是母體槽行為（web-chart-legend-toggle 改掛此）"
+        },
+        {
+          "key": "tooltip",
+          "type": "tooltip",
+          "note": "懸停讀值"
+        },
+        {
+          "key": "annotation",
+          "type": "note",
+          "note": "標註"
+        },
+        {
+          "key": "sourceNote",
+          "type": "string",
+          "note": "資料來源註記"
+        }
+      ],
+      "states": [
+        "idle",
+        "hover",
+        "series-hidden",
+        "empty",
+        "loading"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 10,
+        "soft": 10,
+        "hard": 10,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:chart/bar"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "長條軸從0",
+        "系列色序固定不隨開關重排",
+        "圖例開關狀態切換表達保留",
+        "選取描邊不用左線強調（E1）",
+        "手機一欄、標籤不縮到不可讀改橫向或抽稀",
+        "查不到子體 uid 擋下",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:chart"
+    },
+    {
+      "uid": "mod:calendar",
+      "name": "日曆（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "title",
+          "type": "string",
+          "required": true,
+          "note": "標題"
+        },
+        {
+          "key": "viewSwitch",
+          "type": "switch",
+          "note": "檢視切換"
+        },
+        {
+          "key": "dateGrid",
+          "type": "grid",
+          "note": "日期格"
+        },
+        {
+          "key": "timeAxis",
+          "type": "axis",
+          "note": "時刻軸"
+        },
+        {
+          "key": "allDayRow",
+          "type": "row",
+          "note": "全天列"
+        },
+        {
+          "key": "eventBlock",
+          "type": "repeat",
+          "note": "事件塊"
+        },
+        {
+          "key": "resourceRow",
+          "type": "repeat",
+          "note": "資源列"
+        },
+        {
+          "key": "slotGrid",
+          "type": "grid",
+          "note": "時段格"
+        },
+        {
+          "key": "detail",
+          "type": "detail",
+          "note": "事件詳情"
+        }
+      ],
+      "states": [
+        "idle",
+        "event-selected",
+        "slot-selected",
+        "date-picked",
+        "range-picking",
+        "empty",
+        "loading"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 7,
+        "soft": 7,
+        "hard": 7,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:calendar/agenda"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "全天事件與定時事件分槽（allDayRow）不混排",
+        "重疊事件分欄不互相遮蓋標題",
+        "booking 滿額停用但保留顯示、時區必標",
+        "選取狀態切換表達保留",
+        "選取描邊不用左線強調（E1）",
+        "手機一欄、寬格內部橫捲不撐破頁面",
+        "查不到子體 uid 擋下",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:calendar"
+    },
+    {
+      "uid": "mod:kanban",
+      "name": "看板（任務多視圖母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "toolbar",
+          "type": "switch",
+          "required": true,
+          "note": "view-switch+groupBy+filter"
+        },
+        {
+          "key": "group",
+          "type": "repeat",
+          "required": true,
+          "note": "column|section|lane"
+        },
+        {
+          "key": "card",
+          "type": "repeat",
+          "required": true,
+          "note": "task"
+        },
+        {
+          "key": "detail",
+          "type": "detail",
+          "note": "task-detail"
+        },
+        {
+          "key": "wipBadge",
+          "type": "badge",
+          "note": "count/limit"
+        }
+      ],
+      "states": [
+        "idle",
+        "dragging",
+        "drop-target",
+        "wip-over",
+        "selected",
+        "empty-column"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 7,
+        "soft": 7,
+        "hard": 7,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:kanban/list"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "拖卡跨組＝寫回 groupBy 欄位值，泳道跨道同時寫 subGroupBy",
+        "拖曳必須有非拖曳替代操作（按鈕/鍵盤推進退回，同一套 WIP 規則）",
+        "空組保留欄位（空欄是流程訊號），hideEmpty 參數可隱",
+        "WIP 欄頭常駐 count/limit，超限紅 badge；wipMode soft 警告不擋、hard 擋下",
+        "切表達不丟資料與選取；groupBy/sort/filter 是 view 參數不是資料",
+        "選取描邊不用左線強調（E1），卡片/欄/註記禁用 border-left",
+        "手機一欄或看板欄橫滑 snap、表格橫向捲動容器",
+        "查不到子體 uid 擋下",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:kanban"
+    },
+    {
+      "uid": "mod:chat",
+      "name": "對話母體（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "message",
+          "type": "slot",
+          "note": "message"
+        },
+        {
+          "key": "author",
+          "type": "slot",
+          "note": "author"
+        },
+        {
+          "key": "avatar",
+          "type": "slot",
+          "note": "avatar"
+        },
+        {
+          "key": "time",
+          "type": "slot",
+          "note": "time"
+        },
+        {
+          "key": "reaction",
+          "type": "slot",
+          "note": "reaction"
+        },
+        {
+          "key": "replyRef",
+          "type": "slot",
+          "note": "replyRef"
+        },
+        {
+          "key": "composer",
+          "type": "slot",
+          "note": "composer"
+        },
+        {
+          "key": "presence",
+          "type": "slot",
+          "note": "presence"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 7,
+        "soft": 7,
+        "hard": 7,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:chat"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "左線排除：巢狀縮排不用左色邊框，深度靠縮排+收合鈕；引用回覆用底色塊不用引用左線",
+        "手機一欄，氣泡最大寬 86%（E4）",
+        "已讀/送達只標自己訊息；輸入中只顯示不落資料",
+        "客服內部備註與對外回覆同串必須分層標示（visibility 欄位），客人視角零備註，送出前確認視角",
+        "彈幕必須可關閉，預設不遮臉與字幕區（E4）",
+        "AI 生成內容必須標示身分，引用貼主張旁不堆文末",
+        "邊界：系統通知歸 toast/feedback，人與人的訊息歸 chat；已讀回條不走 toast",
+        "邊界：node:list/message 管對話入口掃讀，mod:chat 管進去之後的對話，不重複登記列形狀",
+        "邊界：composer 引用 node:form 輸入槽位；對話式一步一題是 form/steps fieldsPerStep=1 不是 chat",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:chat"
+    },
+    {
+      "uid": "mod:map",
+      "name": "地圖（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "viewport",
+          "type": "slot",
+          "note": "viewport"
+        },
+        {
+          "key": "markers",
+          "type": "slot",
+          "note": "markers"
+        },
+        {
+          "key": "popup",
+          "type": "slot",
+          "note": "popup"
+        },
+        {
+          "key": "legend",
+          "type": "slot",
+          "note": "legend"
+        },
+        {
+          "key": "controls",
+          "type": "slot",
+          "note": "controls"
+        },
+        {
+          "key": "attribution",
+          "type": "slot",
+          "note": "attribution"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 7,
+        "soft": 7,
+        "hard": 7,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:map"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "底圖來源與授權必標（attribution 槽）；OSM 資料 ODbL 須署名、圖磚伺服器另有使用政策不可大量抓取，正式版自架/PMTiles/付費圖磚",
+        "無真圖磚用示意底圖須標示範，不冒充真地圖；路線直線段標示範，道路幾何須路由服務",
+        "聚合門檻以螢幕距離計（clusterRadiusPx，約 50px 二手錨點 E4），點泡泡放大拆開；同座標點須 spiderfy 或清單展開",
+        "popup 一次一個、Esc 關閉、焦點回到標記；觸控目標 ≥44px",
+        "左線排除四處禁用，強調改底色/字重/形狀",
+        "手機一欄（list-map 上下堆疊）",
+        "邊界：mod:chart/heatmap 格狀數值、calendar 年熱力日期密度，地圖熱力座標是地理位置，色階引用不重複",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:map"
+    },
+    {
+      "uid": "mod:overlay",
+      "name": "浮層（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "trigger",
+          "type": "slot",
+          "note": "trigger"
+        },
+        {
+          "key": "backdrop",
+          "type": "slot",
+          "note": "backdrop"
+        },
+        {
+          "key": "header",
+          "type": "slot",
+          "note": "header"
+        },
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        },
+        {
+          "key": "close",
+          "type": "slot",
+          "note": "close"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 8,
+        "soft": 8,
+        "hard": 8,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:overlay"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "trigger 觸發槽必填，開啟移焦點、關閉焦點回觸發鈕",
+        "Esc 關閉（dismissible=false 例外，須給明確出口）",
+        "點外／遮罩關閉依子體合約（confirm 預設不點外關）",
+        "同時只開一層模態浮層，toast 例外可堆疊",
+        "手機一欄、觸控目標至少 44px、左側色邊框禁用",
+        "左線排除：浮層強調/選取不用 border-left，改底色/字重/徽章",
+        "邊界：toast 是操作回饋自動消失不入對話串，需要留存可回覆歸 mod:chat；客服入口歸 mod:chat",
+        "邊界：lightbox 歸 mod:gallery/lightbox，overlay 只提供遮罩/焦點合約不另立子體",
+        "邊界：confirm 是子體非 modal 參數（alertdialog/焦點落安全選項/預設不點外關）；danger 是 severity 參數，popconfirm 是 popover 參數形",
+        "邊界：snackbar=toast 同義 alias；action-sheet=bottom-sheet contentKind=list 參數形；banner/inline-message 歸 node:feedback 不收",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:overlay"
+    },
+    {
+      "uid": "mod:media",
+      "name": "媒體播放（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "source",
+          "type": "slot",
+          "note": "source"
+        },
+        {
+          "key": "poster",
+          "type": "slot",
+          "note": "poster"
+        },
+        {
+          "key": "title",
+          "type": "slot",
+          "note": "title"
+        },
+        {
+          "key": "duration",
+          "type": "slot",
+          "note": "duration"
+        },
+        {
+          "key": "currentTime",
+          "type": "slot",
+          "note": "currentTime"
+        },
+        {
+          "key": "buffered",
+          "type": "slot",
+          "note": "buffered"
+        },
+        {
+          "key": "seekable",
+          "type": "slot",
+          "note": "seekable"
+        },
+        {
+          "key": "tracks",
+          "type": "slot",
+          "note": "tracks"
+        },
+        {
+          "key": "chapters",
+          "type": "slot",
+          "note": "chapters"
+        },
+        {
+          "key": "controls",
+          "type": "slot",
+          "note": "controls"
+        },
+        {
+          "key": "state",
+          "type": "slot",
+          "note": "state"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 8,
+        "soft": 8,
+        "hard": 8,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:media"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "左線排除：選取/章節當前/字幕強調禁用 border-left，改底色、字重、徽章",
+        "手機一欄；控制列觸控目標 >=44px（E4）；時間軸可拖曳且鍵盤可達",
+        "無真實媒體時用程序生成示範並標示範，禁空黑洞封面、禁假色塊冒充照片/影片",
+        "影片點擊才載入（沿 node:media gate E3）；autoplay 預設關，靜音自動播須明示",
+        "字幕與章節是 timed text 資料（WebVTT cue），不是裝飾字卡；cue 時間須單調遞增",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "切表達不丟播放位置、音量、速度、字幕開關與章節選取（同資料切換）",
+        "邊界：mod:chat/stream-live 管彈幕留言流，mod:media/player-live 管串流播放/live edge/DVR，不養留言",
+        "邊界：mod:gallery 管一組圖怎麼讀（carousel/lightbox/compare 已 alias），mod:media 管一條時間軸怎麼播；image-viewer 只管單張縮放平移",
+        "邊界：node:progress/reading 捲動細條不可 seek；mod:ranking/card-award-reveal 揭曉幕不是播放器；fx 字卡動效不是字幕軌 cue 資料",
+        "邊界：node:media 單張載體母節點保留，mod:media alias 引用其 variant 不重登記；mod:media/placeholder-blur 既有子體並列不衝突"
+      ],
+      "implementation": "factors.html#mod:media"
+    },
+    {
+      "uid": "mod:ranking",
+      "name": "榜單（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "rank",
+          "type": "slot",
+          "note": "rank"
+        },
+        {
+          "key": "item",
+          "type": "slot",
+          "note": "item"
+        },
+        {
+          "key": "value",
+          "type": "slot",
+          "note": "value"
+        },
+        {
+          "key": "delta",
+          "type": "slot",
+          "note": "delta"
+        },
+        {
+          "key": "badge",
+          "type": "slot",
+          "note": "badge"
+        },
+        {
+          "key": "metricLabel",
+          "type": "slot",
+          "note": "metricLabel"
+        },
+        {
+          "key": "windowLabel",
+          "type": "slot",
+          "note": "windowLabel"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 6,
+        "soft": 6,
+        "hard": 6,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:ranking/leaderboard"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "指標定義與統計窗必須標明（metricLabel＋windowLabel），不同指標的榜不可混排",
+        "並列預設 tieMode=competition1224 同分同名次下一名跳號；tieBreak 分勝負必須標明",
+        "分組榜是 leaderboard groupBy 參數不另開子體，組內與總榜名次同時標",
+        "選取/強調不用左線（border-left 禁用），改底色/字重/徽章",
+        "手機一欄；榜單表可橫向捲動容器",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "切表達不丟資料與選取；groupBy/tieMode/topN 是 view 參數不是資料"
+      ],
+      "implementation": "factors.html#mod:ranking"
+    },
+    {
+      "uid": "mod:gallery",
+      "name": "相簿（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "title",
+          "type": "slot",
+          "note": "title"
+        },
+        {
+          "key": "items",
+          "type": "slot",
+          "note": "items"
+        },
+        {
+          "key": "caption",
+          "type": "slot",
+          "note": "caption"
+        },
+        {
+          "key": "controls",
+          "type": "slot",
+          "note": "controls"
+        },
+        {
+          "key": "state",
+          "type": "slot",
+          "note": "state"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 9,
+        "soft": 9,
+        "hard": 9,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:gallery/grid"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "alt 必填、無圖中性佔位不冒充照片",
+        "排版前須知每張 ratio，否則載入跳版",
+        "左線排除四處禁用（border-left 不用）",
+        "手機格欄例外待裁：照片牆多欄掃視（grid 手機 3 欄等）是提案未定版，一般內容格仍一欄；定版前交付須標明例外",
+        "觸控目標 ≥44px；鍵盤方向鍵/Esc 導航",
+        "mod:kanban/gallery 讀任務存量、mod:gallery 讀照片本身，同名不同物邊界寫死不改名",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:gallery"
+    },
+    {
+      "uid": "mod:search",
+      "name": "搜尋（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 7,
+        "soft": 7,
+        "hard": 7,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:search"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界三篩選：nav/filter-bar 位置輕篩選、form/filter 送出型表單、search/facets 結果集即時收斂",
+        "facets 同組 OR、跨組 AND，每值帶件數，已選攤開可逐一移除",
+        "無結果必給出口（拼字/熱門分類/清除條件），不留死路；與 mod:feedback/state-empty 差別在條件太窄須給改詞出路",
+        "最近搜尋可刪，無紀錄整區隱藏不留空框",
+        "手機一欄、觸控目標至少 44px",
+        "左線排除：選取/強調不用 border-left，改底色/字重/徽章",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:search"
+    },
+    {
+      "uid": "mod:commerce",
+      "name": "電商（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 7,
+        "soft": 7,
+        "hard": 7,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:commerce"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界：checkout 摘要引用 node:form/checkout，表單本體不重複登記；查單驗證引用 node:form/verify",
+        "總價含運費門檻即時算，折扣列明示不藏進總價；總價直接給不讓人自己除，幣別明示、原價劃線＋折扣額明示（2026-12-27 commerce 修復）",
+        "繼承 mod:commerce#base＋node:card#base：breakout always on、hover 公式放大、morph/orientation 桌機直卡手機橫卡（commerce-fix-nodes.mjs）",
+        "庫存數字必須真，假稀缺禁用；售完給到貨通知出口",
+        "訂單明細未驗證身分不顯示個資",
+        "手機一欄、觸控目標至少 44px，價格與主動作不被擠壓",
+        "左線排除：強調/選取不用 border-left，改底色/字重/徽章",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:commerce"
+    },
+    {
+      "uid": "mod:dashboard",
+      "name": "後台儀表（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 8,
+        "soft": 8,
+        "hard": 8,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:dashboard"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界：整頁後台由 layout:ops-console／node:template-backend-v4 組裝引用，不另立 layout 母體",
+        "邊界裁決：批次匯入工作歸 mod:dashboard/queue（選檔 node:input/file-upload、預覽校驗 node:table/standard importPreview）；匯出歸 mod:editor/export，queue 不做檔案格式轉換",
+        "藏按鈕不是權限，伺服器逐請求檢查；個資欄預設遮罩",
+        "破壞性批次動作必確認且可復原",
+        "手機一欄、觸控目標至少 44px，KPI 列手機一欄堆疊",
+        "左線排除：強調/選取不用 border-left，改底色/字重/徽章",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:dashboard"
+    },
+    {
+      "uid": "mod:hero",
+      "name": "首屏主張與 landing 段（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 13,
+        "soft": 13,
+        "hard": 13,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:hero"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界：hero 段落級 mod、整頁段序歸既有 layout:launch，不另開 layout:landing；導覽歸 nav/topbar、卡體歸 node:card、公告條歸 feedback/banner、登入後引導歸 onboarding/welcome",
+        "證明不造假：logo/testimonial/數字無真客戶授權或可查來源整段移除，不放假牌假見證",
+        "無真實全出血大圖禁 70vh–100svh 空黑洞封面，高度由內容定；假色塊擋下",
+        "hero 輪播預設擋下（Baymard），mod:hero-media/carousel 只留 candidate 不進預設",
+        "vertical 裁決：reorg 懸空定義收編為 candidate 子體待判，與 scene:cover 分界（cover 敘事封面、vertical 對外主張直式招牌），判前不進預設",
+        "左線排除：feature 卡/FAQ 列/testimonial/引用不用 border-left，改底色/字重/大引號",
+        "手機一欄、標題零 Emoji、中文不孤字換行、主 CTA 只一顆",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:hero"
+    },
+    {
+      "uid": "mod:article",
+      "name": "長文閱讀本體（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 9,
+        "soft": 9,
+        "hard": 9,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:article"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界：能跳別頁＝nav、只跳本頁章節＝nav/toc；多圖瀏覽＝gallery、單圖＋圖說＝figure；輪替發言＝chat、單一作者論述＝article；系統回應＝feedback、作者註記＝editorial/note",
+        "lede 裁決：獨立子體 candidate（導言與內文首段語意/字級不同），證據偏薄 E4，判前不進預設；dropcap 只作 prose 參數不另開子體",
+        "caption 裁決：補 mod:figure 的 caption/credit 槽（caption-slot 子體承載合約），不新開 caption 母體；庫內 caption 字幕義不混用",
+        "引用禁左線：quote/testimonial/toc scrollspy 不用 border-left，改大引號字形/底色/字重",
+        "手機一欄、meta 至少 13px、CJK 行寬不超 40 字（容量 E4）",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:article"
+    },
+    {
+      "uid": "mod:notification",
+      "name": "通知（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 5,
+        "soft": 5,
+        "hard": 5,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:notification"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界：即時短提示歸 mod:overlay/toast、可回看收件匣歸 center、系統通知歸 mod:feedback/banner",
+        "seen（開面板清 badge）與 read（點該則）兩態分開，開面板不自動全已讀",
+        "交易與行銷分開同意、行銷預設關；訂閱偏好是同意語意不是一般開關",
+        "iOS 系統權限框只出現一次、拒絕後給設定入口、送出前查狀態",
+        "手機一欄、觸控目標至少 44px，badge 計數進 accessible name",
+        "左線排除：強調/選取不用 border-left，改底色/字重/徽章",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:notification"
+    },
+    {
+      "uid": "mod:feedback",
+      "name": "回饋（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 5,
+        "soft": 5,
+        "hard": 5,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:feedback"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "打擾程度對齊重要程度：badge＜inline＜banner＜toast＜confirm，能就地講的不浮層",
+        "手機一欄，動作與 detail 槽單欄堆疊",
+        "左線排除：訊息強調不用 border-left，改底色/圖示/字重/形狀",
+        "不靠顏色單獨表意，severity 必須有圖示或文字詞",
+        "邊界：toast 歸 mod:overlay/toast、skeleton 歸 node:progress/skeleton、校驗規則歸 mod:form/validation、崩潰隔離歸 mod:empty/error-boundary，本母體只管呈現合約",
+        "邊界：mod:empty/state 懸空引用收編為 mod:feedback/state-empty 之 alias，specimen-board 引用改指本子體；search 無結果歸 mod:search/empty（條件太窄須給出路）",
+        "失敗保留已填/購物車/篩選；自動消失訊息須另有就地落點",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:feedback"
+    },
+    {
+      "uid": "mod:editor",
+      "name": "編輯器（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 8,
+        "soft": 8,
+        "hard": 8,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:editor"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界：整頁編輯器由 layout 組裝引用 mod:editor 子體，不另立 layout 母體",
+        "邊界裁決：export 只管文件到檔案的出站；匯入不歸 editor/export——選檔歸 node:input/file-upload、預覽校驗歸 node:table/standard importPreview、批次匯入工作歸 mod:dashboard/queue",
+        "undo-history 既存 grade A（specimen-board）收編不重登記，本批不降級",
+        "手機一欄、觸控目標至少 44px，inspector 手機收 bottom-sheet",
+        "左線排除：強調/選取不用 border-left，改底色/字重/徽章",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:editor"
+    },
+    {
+      "uid": "mod:file",
+      "name": "檔案與文件（母體）",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "body",
+          "type": "slot",
+          "note": "body"
+        },
+        {
+          "key": "actions",
+          "type": "slot",
+          "note": "actions"
+        }
+      ],
+      "states": [
+        "idle",
+        "selected"
+      ],
+      "capacity": {
+        "axis": "child",
+        "sweet": 7,
+        "soft": 7,
+        "hard": 7,
+        "unit": "子體",
+        "escalateTo": [
+          "mod:file"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "邊界：list 純列、gallery 照片牆、dashboard/bulk-actions 批次、input/file-upload 單欄選檔、progress/bar 條本體、media/image-viewer 圖片、editor 編輯、profile/security 帳戶安全、chat/support 客服，各歸原母體",
+        "佇列一檔失敗不擋其他檔：upload-queue 逐檔狀態機，失敗可單檔重試/取消，整批不連坐",
+        "預覽不支援格式給下載出口不給空框；還原版本＝複製成新版不刪新版",
+        "連結權限與具名權限分開、資料夾繼承寫清；folder-tree 裁決歸 mod:file（位置層級樹），mindmap/outline-dual 是大綱、nav/sidebar 是站內導覽",
+        "左線排除：選取/目前路徑不用 border-left，改底色/字重",
+        "手機一欄、觸控目標至少 44px",
+        "查不到子體 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#mod:file"
+    },
+    {
+      "uid": "fx:ribbon-bg-aurora",
+      "name": "極光帶背景",
+      "mother": "fx-material",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "surface",
+          "type": "canvas",
+          "required": true,
+          "note": "背景面，後景預設空不帶物體"
+        },
+        {
+          "key": "palette",
+          "type": "token",
+          "required": true,
+          "note": "色槽 4 站"
+        },
+        {
+          "key": "light",
+          "type": "token",
+          "note": "光向可選（lightAngle）"
+        }
+      ],
+      "states": [
+        "idle",
+        "playing",
+        "paused",
+        "settled"
+      ],
+      "capacity": {
+        "axis": "scene",
+        "sweet": 1,
+        "soft": 2,
+        "hard": 3,
+        "unit": "場景",
+        "escalateTo": [
+          "fx:aurora-glass",
+          "fx:silk-sheen"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "一屏最多一個活 shader（GPU 協議），dpr 封頂 1.5／手機 1，離屏暫停，reduced-motion 靜幀",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "工具頁禁用（展示/氛圍/封面用）；文字壓圖須對比過關",
+        "後景預設空；左線強調禁用（E1）"
+      ],
+      "implementation": "factors.html#fx:ribbon-bg-aurora"
+    },
+    {
+      "uid": "fx:gradient-bg-grain",
+      "name": "顆粒漸層背景",
+      "mother": "fx-material",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "surface",
+          "type": "canvas",
+          "required": true,
+          "note": "背景面，後景預設空不帶物體"
+        },
+        {
+          "key": "palette",
+          "type": "token",
+          "required": true,
+          "note": "色槽 4 站"
+        },
+        {
+          "key": "light",
+          "type": "token",
+          "note": "光向可選（lightAngle）"
+        }
+      ],
+      "states": [
+        "idle",
+        "playing",
+        "paused",
+        "settled"
+      ],
+      "capacity": {
+        "axis": "scene",
+        "sweet": 1,
+        "soft": 2,
+        "hard": 3,
+        "unit": "場景",
+        "escalateTo": [
+          "fx:aurora-glass",
+          "fx:silk-sheen"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "一屏最多一個活 shader（GPU 協議），dpr 封頂 1.5／手機 1，離屏暫停，reduced-motion 靜幀",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "工具頁禁用（展示/氛圍/封面用）；文字壓圖須對比過關",
+        "後景預設空；左線強調禁用（E1）"
+      ],
+      "implementation": "factors.html#fx:gradient-bg-grain"
+    },
+    {
+      "uid": "fx:title-char-bounce",
+      "name": "逐字彈跳標題",
+      "mother": "fx-typo-motion",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "title",
+          "type": "text",
+          "required": true,
+          "note": "標題文字，逐字拆分"
+        },
+        {
+          "key": "accent",
+          "type": "token",
+          "note": "強調字色"
+        }
+      ],
+      "states": [
+        "idle",
+        "playing",
+        "settled"
+      ],
+      "capacity": {
+        "axis": "line",
+        "sweet": 12,
+        "soft": 20,
+        "hard": 32,
+        "unit": "字",
+        "escalateTo": [
+          "fx:counter-roll"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "播一次落定停，不無限循環",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "reduced-motion 直接終態；左線強調禁用（E1）"
+      ],
+      "implementation": "factors.html#fx:title-char-bounce"
+    },
+    {
+      "uid": "fx:counter-roll-video",
+      "name": "數字滾動計數",
+      "mother": "fx-typo-motion",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "value",
+          "type": "number",
+          "required": true,
+          "note": "目標值，tabular-nums 不跳寬"
+        },
+        {
+          "key": "label",
+          "type": "text",
+          "note": "單位/標籤"
+        }
+      ],
+      "states": [
+        "idle",
+        "playing",
+        "paused",
+        "settled"
+      ],
+      "capacity": {
+        "axis": "item",
+        "sweet": 1,
+        "soft": 3,
+        "hard": 5,
+        "unit": "計數器",
+        "escalateTo": [
+          "fx:counter-roll"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "tabular-nums 不跳寬，落定停頓後靜止",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "reduced-motion 直接終值；左線強調禁用（E1）"
+      ],
+      "implementation": "factors.html#fx:counter-roll-video"
+    },
+    {
+      "uid": "fx:card-stack-swipe",
+      "name": "卡片堆疊滑動",
+      "mother": "fx-scroll",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "stack",
+          "type": "list",
+          "required": true,
+          "note": "卡片堆疊，頂卡可滑"
+        },
+        {
+          "key": "card",
+          "type": "component",
+          "required": true,
+          "note": "單卡內容槽"
+        }
+      ],
+      "states": [
+        "idle",
+        "dragging",
+        "flinging",
+        "settled"
+      ],
+      "capacity": {
+        "axis": "item",
+        "sweet": 3,
+        "soft": 5,
+        "hard": 8,
+        "unit": "卡",
+        "escalateTo": [
+          "fx:card-stack"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "放手未過門檻彈簧回位，落定停 rAF",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "reduced-motion 直接切卡；左線強調禁用（E1）"
+      ],
+      "implementation": "factors.html#fx:card-stack-swipe"
+    },
+    {
+      "uid": "fx:split-flap-board",
+      "name": "機械翻頁牌・逐字元翻牌級聯落定，半字拼接",
+      "mother": "split-flap-board",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "stage",
+          "type": "element",
+          "required": true,
+          "note": "互動舞台"
+        }
+      ],
+      "states": [
+        "idle",
+        "active",
+        "settled"
+      ],
+      "capacity": {
+        "axis": "instances",
+        "sweet": 1,
+        "soft": 2,
+        "hard": 4,
+        "unit": "件/區塊",
+        "escalateTo": [
+          "fx:glass"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "第一動作觸發＋時間變化",
+        "閒置零循環",
+        "強≤1/區塊、弱≤4/區塊",
+        "reduced-motion 直接終態"
+      ],
+      "implementation": "factors.html#fx:split-flap-board"
+    },
+    {
+      "uid": "fx:marquee-scroll-velocity",
+      "name": "捲動連動跑馬燈速度・跑馬燈基速加捲動速度加成、方向隨捲向、停捲衰減回基速",
+      "mother": "scroll-marquee-velocity",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "stage",
+          "type": "element",
+          "required": true,
+          "note": "捲動舞台"
+        }
+      ],
+      "states": [
+        "idle",
+        "active",
+        "settled"
+      ],
+      "capacity": {
+        "axis": "instances",
+        "sweet": 1,
+        "soft": 2,
+        "hard": 4,
+        "unit": "件/區塊",
+        "escalateTo": [
+          "fx:scroll"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "第一動作觸發（捲動）＋時間變化",
+        "閒置零循環",
+        "強≤1/區塊、弱≤4/區塊",
+        "reduced-motion 直接終態"
+      ],
+      "implementation": "factors.html#fx:marquee-scroll-velocity"
+    },
+    {
+      "uid": "fx:header-shrink-scroll",
+      "name": "捲動縮小頂欄・捲過門檻縮成一列、捲回頂部展開",
+      "mother": "header-shrink-scroll",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "header",
+          "type": "element",
+          "required": true,
+          "note": "sticky 頂欄容器，縮放狀態 class 掛此"
+        },
+        {
+          "key": "brand",
+          "type": "element",
+          "required": true,
+          "note": "縮後保留：logo"
+        },
+        {
+          "key": "searchAction",
+          "type": "element",
+          "required": true,
+          "note": "縮後保留：搜尋鈕，點擊捲回頂部展開並聚焦輸入"
+        },
+        {
+          "key": "cart",
+          "type": "element",
+          "note": "縮後保留：購物車計數"
+        },
+        {
+          "key": "collapsible",
+          "type": "element",
+          "required": true,
+          "note": "縮後收起：搜尋輸入、地點選單、登入等次要列"
+        },
+        {
+          "key": "rail",
+          "type": "element",
+          "note": "chips rail 黏在縮後頂欄下，不隨縮放消失"
+        }
+      ],
+      "states": [
+        "expanded",
+        "shrunk"
+      ],
+      "capacity": {
+        "axis": "instances",
+        "sweet": 1,
+        "soft": 1,
+        "hard": 1,
+        "unit": "件/頁（頂欄唯一）",
+        "escalateTo": [
+          "fx:search-expand-icon",
+          "node:nav/bottom-tabs"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "第一動作觸發（scroll）＋時間變化",
+        "閒置零循環：scroll listener passive＋rAF 節流，狀態不變不寫 DOM",
+        "遲滯防抖：捲過門檻縮、捲回遲滯值以下才展開",
+        "縮後保留 logo＋搜尋鈕＋購物車，搜尋鈕點擊展開聚焦",
+        "reduced-motion 直接切換不播過渡",
+        "手機容量欄必填，缺欄不准登記"
+      ],
+      "implementation": "factors.html#fx:header-shrink-scroll"
+    },
+    {
+      "uid": "formula:avatar-hash",
+      "name": "頭像雜湊生成",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "seed",
+          "type": "string",
+          "required": true,
+          "note": "名字或種子"
+        },
+        {
+          "key": "avatar",
+          "type": "repeat",
+          "required": true,
+          "note": "生成頭像列"
+        }
+      ],
+      "states": [
+        "idle",
+        "name-changed",
+        "variant-switched"
+      ],
+      "capacity": {
+        "axis": "avatar",
+        "sweet": 7,
+        "soft": 8,
+        "hard": 12,
+        "unit": "顆",
+        "escalateTo": [
+          "web:avatar-group"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "選取/強調不用左線（border-left 禁用，左線排除四處）",
+        "手機單欄（≤640px），觸控目標 ≥44px",
+        "查不到 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "只抽骨架/機制，文案素材自製，不複製來源貼文與上游 repo 實作"
+      ],
+      "implementation": "factors.html#formula:avatar-hash"
+    },
+    {
+      "uid": "formula:fuzzy-match",
+      "name": "模糊搜尋編輯距離比對",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "query",
+          "type": "input",
+          "required": true,
+          "note": "查詢輸入"
+        },
+        {
+          "key": "results",
+          "type": "repeat",
+          "required": true,
+          "note": "排序結果列"
+        }
+      ],
+      "states": [
+        "idle",
+        "filtering",
+        "no-results"
+      ],
+      "capacity": {
+        "axis": "item",
+        "sweet": 10,
+        "soft": 50,
+        "hard": 200,
+        "unit": "項",
+        "escalateTo": [
+          "mod:search-filter/search-box"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "選取/強調不用左線（border-left 禁用，左線排除四處）",
+        "手機單欄（≤640px），觸控目標 ≥44px",
+        "查不到 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "只抽骨架/機制，文案素材自製，不複製來源貼文與上游 repo 實作"
+      ],
+      "implementation": "factors.html#formula:fuzzy-match"
+    },
+    {
+      "uid": "formula:exponential-backoff",
+      "name": "斷網退避重試",
+      "mother": null,
+      "grade": "A",
+      "slots": [
+        {
+          "key": "status",
+          "type": "state-box",
+          "required": true,
+          "note": "連線狀態"
+        },
+        {
+          "key": "attempt",
+          "type": "meta",
+          "note": "第 n 次/退避秒數"
+        }
+      ],
+      "states": [
+        "online",
+        "offline-paused",
+        "retrying",
+        "recovered"
+      ],
+      "capacity": {
+        "axis": "attempt",
+        "sweet": 3,
+        "soft": 5,
+        "hard": 8,
+        "unit": "次",
+        "escalateTo": [
+          "mod:feedback/state-empty"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "選取/強調不用左線（border-left 禁用，左線排除四處）",
+        "手機單欄（≤640px），觸控目標 ≥44px",
+        "查不到 uid 擋下；容量超 soft 警告、超 hard 硬擋並指名 escalateTo",
+        "只抽骨架/機制，文案素材自製，不複製來源貼文與上游 repo 實作"
+      ],
+      "implementation": "factors.html#formula:exponential-backoff"
+    },
+    {
+      "uid": "node:window",
+      "name": "活卡 window（互動演示 widget：五槽位、狀態三處同步）",
+      "mother": "card",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "stage",
+          "type": "media",
+          "required": true,
+          "note": "演示舞台（產品/場景本體，佔卡面 ≥50%）"
+        },
+        {
+          "key": "control",
+          "type": "segmented",
+          "required": true,
+          "note": "一個可操作控制（模式切換/滑桿/開關，觸控 ≥44px、鍵盤可達）"
+        },
+        {
+          "key": "readout",
+          "type": "number",
+          "required": true,
+          "note": "即時讀數（數字＋場景對照，切換 ≤100ms 可見變化）"
+        },
+        {
+          "key": "fact",
+          "type": "string",
+          "required": true,
+          "note": "事實列（規格/限制，事實先行）"
+        },
+        {
+          "key": "action",
+          "type": "button",
+          "required": true,
+          "note": "一個行動按鈕（動詞＋受詞，恰 1）"
+        }
+      ],
+      "states": [
+        "idle",
+        "switching"
+      ],
+      "capacity": {
+        "axis": "mode",
+        "sweet": 3,
+        "soft": 4,
+        "hard": 5,
+        "unit": "模式",
+        "escalateTo": [
+          "node:card-variant-stat"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "五槽位缺一不算 window",
+        "狀態三處同步單一真值（control/readout/stage 同 activeMode）",
+        "一牆活卡 sweet 1/hard 2、峰值唯一佔 bento XL 格",
+        "切換回饋即時 ≤100ms、無 loading 假裝",
+        "左線強調禁用（E1）",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#node:window"
+    },
+    {
+      "uid": "node:a3-single-column",
+      "name": "A3 單欄大圖（手機一欄大圖卡）",
+      "mother": "card",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "media",
+          "type": "image",
+          "required": true,
+          "note": "大圖主角，單欄滿寬"
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "required": true,
+          "note": "標題"
+        },
+        {
+          "key": "subtitle",
+          "type": "string",
+          "note": "副文/價格列"
+        },
+        {
+          "key": "cta",
+          "type": "button",
+          "note": "主動作恰 ≤1"
+        }
+      ],
+      "states": [
+        "default",
+        "empty"
+      ],
+      "capacity": {
+        "axis": "item",
+        "sweet": 4,
+        "soft": 8,
+        "hard": 12,
+        "unit": "卡",
+        "escalateTo": [
+          "web:shop-grid"
+        ]
+      },
+      "evidence": "E4",
+      "gates": [
+        "手機一欄、overflow 0",
+        "左線強調禁用（E1）",
+        "容量超 soft 警告、超 hard 硬擋並指名 escalateTo"
+      ],
+      "implementation": "factors.html#node:a3-single-column"
+    },
+    {
+      "uid": "node:card#base",
+      "name": "卡片底座",
+      "mother": "card",
+      "grade": "A",
+      "slots": [
+        {
+          "key": "header",
+          "type": "slot"
+        },
+        {
+          "key": "media",
+          "type": "slot"
+        },
+        {
+          "key": "content",
+          "type": "slot"
+        },
+        {
+          "key": "footer",
+          "type": "slot"
+        },
+        {
+          "key": "overlay",
+          "type": "slot"
+        }
+      ],
+      "states": [
+        "default",
+        "hover",
+        "active",
+        "focus",
+        "empty",
+        "loading",
+        "error"
+      ],
+      "capacity": {
+        "axis": "family-members",
+        "sweet": 8,
+        "soft": 24,
+        "hard": 64,
+        "unit": "件",
+        "escalateTo": []
+      },
+      "evidence": "E4",
+      "gates": [
+        "breakout always-on 定義 gate（2026-12-28 00:15 使用者「這是定義」）：繼承 node:card#base 的每張卡必有可見破框物件（載入成功、未被裁、尺寸標題份量、翻面背面亦有），缺圖/破圖/onerror 移除即不合格擋下，不得以缺圖移除槽位代替（media 槽缺圖處置不適用於 breakout 物件）；例外關閉須明說理由並標記。z 序 gate（2026-12-28 00:16 定版）：平時 object > card；彈窗時 object < modal（物件在 modal 下面、backdrop 之上，不擋彈窗內容，物件與彈窗內容重疊 0）",
+        "破框物件 alpha 邊緣乾淨：trim 透明邊、無白暈矩形（白邊像素比 <0.5%，2026-12-27 全批掃描 19 件皆有白暈、defringe 後降約九成，乾淨版 card-parity/objects-clean/）、drop-shadow 跟 alpha 形狀走不用 box-shadow；髒邊物件修圖或標記不可破框",
+        "橫式 morph 停用 gate（2026-12-28 00:24 使用者定版）：orientation=horizontal 的卡不掛 morph 變形（expand/flip/live/board/shape 全停），只留橫排文字＋breakout 避字；直式/方形才啟用 morph",
+        "morph 容量門檻：同時展開 hard 1、活卡 hard 2（window 合約）、翻面不限；morph 中斷/連點狀態不壞（展開恆 ≤1）；展開撞鄰卡 0、翻面文字鏡像 0（背面 rotateY 180 正向）、手機展開滿寬不溢出、方向變形槽位重排不溢出"
+      ],
+      "implementation": "factors.html#node:card#base"
+    }
+  ]
+}

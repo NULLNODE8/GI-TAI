@@ -1,0 +1,8 @@
+{
+  "name": "dispatch",
+  "role": "manager",
+  "description": "分配管理者：接企劃分配外包工作",
+  "cli": "scripts/dispatch.mjs",
+  "upstream": "content-plan/planner",
+  "outcome": "產出必須在成品上看得到"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "factor-bank",
+  "role": "manager",
+  "description": "factor-bank 資料庫本體（特效+元件15類+材質3類，2026-12-23 由 art-director 移入登記）：effects/snippets/registry三處真相與validate/test。關鍵詞：factor-bank、動效倉庫。不適用查詢（scop",
+  "cli": "scripts/factor-bank.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

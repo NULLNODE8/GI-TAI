@@ -1,0 +1,8 @@
+{
+  "name": "exemplar-lab",
+  "role": "manager",
+  "description": "美學學習索引：看過、臨摹過、做出來三段流程的總入口，依任務階段轉發 evidence（證據）/measure（判斷）/build-exemplar（生產）。適用於學新風格新版面新材質的整批學習、查學習流程走到哪一段；關鍵詞：美學學習、aesthetic-le",
+  "cli": "scripts/exemplar-lab.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

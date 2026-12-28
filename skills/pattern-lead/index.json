@@ -1,0 +1,8 @@
+{
+  "name": "pattern-lead",
+  "role": "manager",
+  "description": "圖案管理者，art-director 派工。Use when 版面分配已定、需要定圖案、紋路、網點、裝飾圖形或圖字圖形配置時；關鍵詞：圖案、紋路、網點、pattern、pattern-lead。不做版型（layout-lead）、不做風格 token（ve",
+  "cli": "scripts/pattern-lead.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "admin-plan",
+  "role": "manager",
+  "description": "決定後台與共用層。Use when 需要補後台、定資料規則、狀態錢安全部署、訂單會員管理、排序分類或前後台同步點時；關鍵詞：後台、共用層、資料規則、同步點、管理介面、admin-plan。不做前台內容總盤（content-plan）、排版（art-director）或",
+  "cli": "scripts/admin-plan.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

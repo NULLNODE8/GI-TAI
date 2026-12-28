@@ -1,0 +1,8 @@
+{
+  "name": "repo-distill",
+  "role": "manager",
+  "description": "GitHub專案蒸餾：拆骨架餵web-builder、意圖餵intent、庫存餵measure。關鍵詞：GitHub蒸餾、github-distill、骨架蒸餾。不適用Pinterest取證（rigel）、素材入庫品管（material-lead/material-lead）。",
+  "cli": "scripts/repo-distill.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

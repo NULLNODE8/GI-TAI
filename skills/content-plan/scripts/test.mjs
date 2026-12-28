@@ -1,0 +1,22 @@
+// content-plan-check 自測（輕量包版）：範例 registry 在 examples/uids.json
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkText, loadRegistryUids } from './content-plan-check.mjs';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CLI = join(HERE, 'content-plan-check.mjs');
+const run = (args) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+const PAGE = (extra) => `# 測試站內容總盤\n\n## 頁面：測試頁\n\n**Intent**：讓客人自己完成下單，全程不私訊店主。\n\n${extra}\n\n**收斂標註**\n- layout：node:shop-card\n- state：空車態\n- validation：手機格式\n- permission：客人只看自己的單\n- sync：下單落 Sheet\n- notification：下單寄店主\n- strength：2\n- exclude：不分頁\n`;
+let uids;
+before(async () => { uids = await loadRegistryUids(join(HERE, 'examples')); assert.ok(uids.size >= 2); });
+test('CLI：中文範本通過 exit 0', () => { const r = run([join(HERE,'examples/sample.md')]); assert.equal(r.status,0,r.stdout+r.stderr); assert.match(r.stdout,/1 頁、uid 查 2 件/); });
+test('CLI：英文範本通過 exit 0', () => { const r = run([join(HERE,'examples/sample-en.md')]); assert.equal(r.status,0,r.stdout+r.stderr); });
+test('CLI：假 uid 擋下 exit 1 並指名', () => { const r = run([join(HERE,'examples/壞範例-假uid.md')]); assert.equal(r.status,1); assert.match(r.stdout,/uid 查無真值 node:fake-card-xyz/); });
+test('真 uid＋八軸齊零錯誤零警告', () => { const r=checkText(PAGE('商品照 `node:shop-card` 列出，數量上限 99。'),uids); assert.deepEqual(r.errors,[]); assert.deepEqual(r.warnings,[]); });
+test('數字越界 px 擋下', () => { const r=checkText(PAGE('商品卡高 112px。'),uids); assert.ok(r.errors.some(e=>e.includes('數字越界「112px」'))); });
+test('缺 Intent 行擋下', () => { const r=checkText(PAGE('散文。').replace('**Intent**：讓客人自己完成下單，全程不私訊店主。\n',''),uids); assert.ok(r.errors.some(e=>e.includes('缺 Intent 行'))); });
+test('缺軸預設警告不擋、strict 擋下', () => { const body=PAGE('散文。').replace('- strength：2\n- exclude：不分頁\n',''); assert.deepEqual(checkText(body,uids).errors,[]); assert.ok(checkText(body,uids,{strict:true}).errors.length); });
+test('形容詞警告不擋', () => { const r=checkText(PAGE('結單前適當提醒客人。'),uids); assert.deepEqual(r.errors,[]); assert.ok(r.warnings.some(w=>w.includes('形容詞「適當」'))); });
+test('未知軸名擋下', () => { const r=checkText(PAGE('散文。').replace('- layout：','- layot：'),uids); assert.ok(r.errors.some(e=>e.includes('未知軸「layot」'))); });

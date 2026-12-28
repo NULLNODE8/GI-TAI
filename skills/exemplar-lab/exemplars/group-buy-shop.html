@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GROUP BUY 04 — 團購範例開團</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f1eb;
+      --surface: #faf8f3;
+      --surface-tint: #eae6dc;
+      --ink: #111110;
+      --ink-muted: #5b5952;
+      --ink-faint: #8a877d;
+      --rule: #111110;
+      --hairline: #d6d1c6;
+      --accent: #1d3fe0;
+      --accent-ink: #ffffff;
+      --accent-soft: #e5eafd;
+      --ok: #0f6b43;
+      --ok-bright: #7ee2b8;
+      --dock-muted: #bdbbb4;
+      --on-ink: #ffffff;
+      --backdrop: rgba(17,17,16,.48);
+      --topbar-bg: rgba(250,248,243,.92);
+      --radius: 2px;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--hairline) transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .cli-builder {
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--bg);
+      min-height: 100vh;
+      
+      
+    }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+    /* 1. Razor-sharp Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(20,18,16,.08);
+      
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-name {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+    }
+
+    .brand-issue {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .countdown-chip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--surface-tint);
+      padding: 3px 7px;
+      border-radius: var(--radius);
+      letter-spacing: 0.03em;
+    }
+
+    .link-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    .link-btn:hover {
+      color: var(--accent);
+    }
+
+    /* 2. Editorial Drop Masthead — compact, zero void, huge type tension */
+    .masthead {
+      padding: 20px 18px 0;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: revealUp 0.55s var(--ease-expo) forwards;
+    }
+
+    @keyframes revealUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .masthead-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .masthead-title {
+      font-size: clamp(32px, 9.2vw, 44px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-wrap: balance;
+      margin-bottom: 16px;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 0 10px;
+      
+      
+    }
+
+    .spec-cell {
+      padding: 9px 0;
+      
+      padding-right: 8px;
+    }
+
+    .spec-cell:not(:first-child) {
+      padding-left: 10px;
+    }
+
+    .spec-cell:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      display: block;
+    }
+
+    .spec-v {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .spec-v--accent {
+      color: var(--accent);
+    }
+
+    /* 3. Spotlight Hero Drop (NO rounded white card! Architectural Garment-Spec Sheet) */
+    .spotlight {
+      margin: 0 18px;
+      padding: 18px 0 20px;
+      
+      opacity: 0;
+      transform: translateY(12px);
+      animation: revealUp 0.6s var(--ease-expo) 0.08s forwards;
+    }
+
+    .spotlight-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .spotlight-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent-ink);
+      background: var(--accent);
+      padding: 2px 7px;
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+    }
+
+    .spotlight-name {
+      font-size: clamp(22px, 6vw, 27px);
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      word-break: keep-all;
+      text-wrap: balance;
+    }
+
+    .spotlight-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 5px;
+    }
+
+    .spotlight-num {
+      font-family: var(--font-mono);
+      font-size: clamp(44px, 12vw, 58px);
+      font-weight: 600;
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      color: var(--ink);
+      opacity: 0.16;
+      user-select: none;
+    }
+
+    /* Garment Blueprint Visual Anchor (replaces empty void or cheap orange square) */
+    .garment-plate {
+      background: var(--surface);
+      border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .garment-svg {
+      width: 96px;
+      height: 88px;
+      display: block;
+    }
+
+    .plate-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .plate-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      
+      padding-bottom: 4px;
+    }
+
+    .plate-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .plate-k {
+      color: var(--ink-faint);
+    }
+
+    .plate-v {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Size Selector (Sharp Architectural Squares, NOT Puffy Pills) */
+    .size-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .size-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .size-grid {
+      display: flex;
+      gap: 6px;
+    }
+
+    .size-btn {
+      appearance: none;
+      min-width: 40px;
+      height: 32px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--ink);
+      border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+    }
+
+    .size-btn:hover {
+      background: var(--surface-tint);
+    }
+
+    .size-btn.active {
+      background: var(--ink);
+      
+      color: var(--on-ink);
+    }
+
+    .spotlight-buy {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .price-lg {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .price-unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .cta-sharp {
+      appearance: none;
+      background: var(--ink);
+      color: var(--on-ink);
+      border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);
+      border-radius: var(--radius);
+      padding: 11px 20px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s var(--ease-expo);
+    }
+
+    .cta-sharp:hover {
+      background: var(--accent);
+      
+    }
+
+    .cta-sharp:active {
+      transform: scale(0.97);
+    }
+
+    /* 4. Catalog Filter & Razor-Sharp Editorial Rows */
+    .catalog-head {
+      padding: 18px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .catalog-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .catalog-count {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-strip {
+      display: flex;
+      gap: 14px;
+      padding: 0 18px 10px;
+      
+      overflow-x: auto;
+    }
+
+    .filter-tab {
+      appearance: none;
+      background: none;
+      border: none;
+      
+      padding: 4px 0 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-faint);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .filter-tab.active {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .catalog-list {
+      padding: 0 18px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 0;
+      
+    }
+
+    .item-idx {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+      align-self: start;
+      padding-top: 2px;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .item-spec {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .item-price {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 28px;
+      height: 28px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      background: var(--surface-tint);
+    }
+
+    .qty-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 22px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .add-mini {
+      appearance: none;
+      background: var(--surface);
+      border: 0;
+      background: var(--surface);
+      box-shadow: 0 2px 10px rgba(20,18,16,.08);
+      border-radius: var(--radius);
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .add-mini:hover {
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+
+    /* 5. Bottom Architectural Order Bar */
+    .order-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--ink);
+      color: var(--on-ink);
+      box-shadow: 0 -8px 24px rgba(29,63,224,.28);
+      
+    }
+
+    .dock-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dock-sum {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dock-total {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-ship {
+      font-size: 13px;
+      color: var(--dock-muted);
+    }
+
+    .dock-ship--ok {
+      color: var(--ok-bright);
+    }
+
+    .dock-btn {
+      appearance: none;
+      background: var(--accent);
+      color: var(--on-ink);
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.12s var(--ease-expo);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .dock-btn:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    /* Slide-up Sheet Modal (Checkout / Order Lookup) */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg);
+      box-shadow: 0 -12px 36px rgba(20,18,16,.20);
+      
+      padding: 20px 18px 28px;
+      animation: sheetUp 0.3s var(--ease-expo) forwards;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      appearance: none;
+      background: var(--surface-tint);
+      border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);
+      border-radius: var(--radius);
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .cart-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0;
+      
+      font-size: 13.5px;
+    }
+
+    .field {
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .field input:focus {
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--ink);
+      color: var(--on-ink);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s var(--ease-expo);
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="cli-builder">
+    <header class="topbar" data-node="e4.nav.topbar">
+      <div class="brand-lockup">
+        <span class="brand-name">團購範例</span>
+        <span class="brand-issue">DROP 04</span>
+      </div>
+      <div class="topbar-right">
+        <span class="countdown-chip" id="countdownChip">06D 14H 22M</span>
+        <button type="button" class="link-btn" id="btnLookup">查訂單</button>
+      </div>
+    </header>
+
+    <section class="masthead" data-node="e4.hero.compact-masthead">
+      <div class="masthead-kicker">
+        <span>SEOUL DIRECT · 韓國連線</span>
+        <span class="live-dot">OPEN NOW</span>
+      </div>
+      <h1 class="masthead-title">這一團，只開七天。</h1>
+      <div class="spec-strip">
+        <div class="spec-cell">
+          <span class="spec-k">DEADLINE</span>
+          <span class="spec-v spec-v--accent">01/03 23:59</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-k">SHIPPING</span>
+          <span class="spec-v">滿 $3,000 免運</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-k">spec-truthFY</span>
+          <span class="spec-v">匯款末五碼核銷</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPOTLIGHT NO.01 -->
+    <section class="spotlight" aria-label="主打商品" data-node="e4.card.spotlight-drop">
+      <div class="spotlight-head">
+        <div>
+          <span class="spotlight-tag">NO.01 · FEATURED DROP</span>
+          <h2 class="spotlight-name">範例聯名連帽外套</h2>
+          <p class="spotlight-sub">首爾門市限定重磅刷毛，售完不補</p>
+        </div>
+        <div class="spotlight-num" aria-hidden="true">01</div>
+      </div>
+
+      <div class="garment-plate">
+        <svg class="garment-svg" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M36 16 C42 8, 68 8, 74 16 L96 30 L86 48 L76 42 L76 88 L34 88 L34 42 L24 48 L14 30 Z" stroke="#111110" stroke-width="1.6" fill="#F3F1EB"/>
+          <path d="M44 15 C47 26, 63 26, 66 15" stroke="#111110" stroke-width="1.4"/>
+          <line x1="55" y1="24" x2="55" y2="88" stroke="#111110" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <rect x="39" y="58" width="12" height="14" stroke="#1D3FE0" stroke-width="1.2"/>
+          <rect x="59" y="58" width="12" height="14" stroke="#1D3FE0" stroke-width="1.2"/>
+          <line x1="12" y1="88" x2="28" y2="88" stroke="#8A877D" stroke-width="1"/>
+          <line x1="82" y1="88" x2="98" y2="88" stroke="#8A877D" stroke-width="1"/>
+        </svg>
+        <div class="plate-meta">
+          <div class="plate-row"><span class="plate-k">ORIGIN</span><span class="plate-v">SEOUL FLAGSHIP</span></div>
+          <div class="plate-row"><span class="plate-k">FABRIC</span><span class="plate-v">460G HEAVY COTTON</span></div>
+          <div class="plate-row"><span class="plate-k">DISPATCH</span><span class="plate-v">結團後 7–10 工作日</span></div>
+        </div>
+      </div>
+
+      <div class="size-bar">
+        <span class="size-label">SELECT SIZE</span>
+        <div class="size-grid" id="sizeGrid">
+          <button type="button" class="size-btn" data-size="M">M</button>
+          <button type="button" class="size-btn active" data-size="L">L</button>
+          <button type="button" class="size-btn" data-size="XL">XL</button>
+          <button type="button" class="size-btn" data-size="2XL">2XL</button>
+        </div>
+      </div>
+
+      <div class="spotlight-buy">
+        <div class="price-lg"><span class="price-unit">NT$</span>1,890</div>
+        <button type="button" class="cta-sharp" id="btnAddHero">+ 加入清單（L）</button>
+      </div>
+    </section>
+
+    <!-- CATALOG -->
+    <section aria-label="本團商品目錄" data-node="e4.list.catalog-rows">
+      <div class="catalog-head">
+        <h2 class="catalog-title">本團清單</h2>
+        <span class="catalog-count" id="catalogCount">共 7 件</span>
+      </div>
+
+      <div class="filter-strip" id="filterStrip">
+        <button type="button" class="filter-tab active" data-cat="all">全部</button>
+        <button type="button" class="filter-tab" data-cat="apparel">服飾</button>
+        <button type="button" class="filter-tab" data-cat="cheer">應援</button>
+        <button type="button" class="filter-tab" data-cat="goods">生活配件</button>
+      </div>
+
+      <div class="catalog-list" id="catalogList"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM DOCK -->
+  <div class="order-dock" data-node="e4.bar.order-dock">
+    <div class="dock-inner">
+      <div class="dock-sum">
+        <div class="dock-total" id="dockTotal">0 件 · NT$ 0</div>
+        <div class="dock-ship" id="dockShip">再差 NT$ 3,000 享免國際運費</div>
+      </div>
+      <button type="button" class="dock-btn" id="btnOpenCheckout" disabled>確認下單 →</button>
+    </div>
+  </div>
+
+  <!-- CHECKOUT SHEET -->
+  <div class="backdrop" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="checkoutTitle">確認跟團清單</h3>
+        <button type="button" class="close-btn" id="btnCloseCheckout">關閉</button>
+      </div>
+      <div id="cartLines"></div>
+      <div class="field">
+        <label for="inpBuyer">收件人姓名 / IG 帳號</label>
+        <input type="text" id="inpBuyer" placeholder="例如：林小安 / @an_seoul" />
+      </div>
+      <div class="field">
+        <label for="inpLast5">匯款帳號後五碼（先填或下單後補）</label>
+        <input type="text" id="inpLast5" maxlength="5" inputmode="numeric" placeholder="例如：84921" />
+      </div>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-family:var(--font-mono);font-size: 16px;font-weight:700;" id="sheetTotal">NT$ 0</div>
+        <button type="button" class="cta-sharp" id="btnSubmitOrder">送出跟團單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOOKUP SHEET -->
+  <div class="backdrop" id="lookupModal" role="dialog" aria-modal="true" aria-labelledby="lookupTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="lookupTitle">查詢跟團進度</h3>
+        <button type="button" class="close-btn" id="btnCloseLookup">關閉</button>
+      </div>
+      <div class="field" style="margin-top:0;">
+        <label for="inpLookupCode">輸入匯款後五碼或收件人姓名</label>
+        <input type="text" id="inpLookupCode" placeholder="例如：84921" />
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" class="cta-sharp" id="btnRunLookup">查詢</button>
+      </div>
+      <div id="lookupResult" style="margin-top:14px;font-size: 13px;color:var(--ink-muted);"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const FREE_SHIP = 3000;
+    const ITEMS = [
+      { id: "p02", num: "02", name: "範例官方隊服", spec: "客製背號可選 · S–2XL", price: 2480, cat: "apparel" },
+      { id: "p03", num: "03", name: "Gumayusi 選手應援毛巾", spec: "雙面提花純棉 · 100×20cm", price: 520, cat: "cheer" },
+      { id: "p04", num: "04", name: "首爾快閃限定金屬徽章組", spec: "霧黑烤漆三入盒裝", price: 680, cat: "goods" },
+      { id: "p05", num: "05", name: "2026 冠軍紀年重磅短袖 Tee", spec: "水洗炭黑 · 落肩版型", price: 1180, cat: "apparel" },
+      { id: "p06", num: "06", name: "戰隊標誌透明壓克力鑰匙圈", spec: "雙層夾心印刷 · 附防刮膜", price: 390, cat: "goods" },
+      { id: "p07", num: "07", name: "主場應援手燈專屬收納袋", spec: "防潑水尼龍 · 附背帶", price: 750, cat: "cheer" }
+    ];
+
+    let heroSize = "L";
+    let activeCat = "all";
+    const cart = {}; // key -> { name, price, qty }
+    const savedOrders = [];
+
+    function fmt(n) {
+      return "NT$ " + n.toLocaleString("en-US");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+
+    function addToCart(key, name, price) {
+      if (!cart[key]) cart[key] = { name, price, qty: 0 };
+      cart[key].qty += 1;
+      renderCatalog();
+      renderDock();
+      showToast("已加入：" + name);
+    }
+
+    function changeQty(key, verdict-stats) {
+      if (!cart[key]) return;
+      cart[key].qty += verdict-stats;
+      if (cart[key].qty <= 0) delete cart[key];
+      renderCatalog();
+      renderDock();
+    }
+
+    function renderCatalog() {
+      const list = document.getElementById("catalogList");
+      const filtered = activeCat === "all" ? ITEMS : ITEMS.filter((i) => i.cat === activeCat);
+      document.getElementById("catalogCount").textContent = "顯示 " + filtered.length + " 件（不含主打）";
+
+      list.innerHTML = filtered.map((item) => {
+        const qty = cart[item.id] ? cart[item.id].qty : 0;
+        const ctrl = qty > 0
+          ? `<div class="qty-box">
+               <button type="button" class="qty-btn" data-act="dec" data-id="${item.id}" aria-label="減少">−</button>
+               <span class="qty-val">${qty}</span>
+               <button type="button" class="qty-btn" data-act="inc" data-id="${item.id}" aria-label="增加">+</button>
+             </div>`
+          : `<button type="button" class="add-mini" data-act="add" data-id="${item.id}">+ 加入</button>`;
+
+        return `
+          <div class="item-row">
+            <div class="item-idx">${item.num}</div>
+            <div>
+              <div class="item-name">${item.name}</div>
+              <div class="item-spec">${item.spec}</div>
+            </div>
+            <div class="item-right">
+              <div class="item-price">${fmt(item.price)}</div>
+              ${ctrl}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDock() {
+      let count = 0;
+      let total = 0;
+      Object.values(cart).forEach((entry) => {
+        count += entry.qty;
+        total += entry.qty * entry.price;
+      });
+      document.getElementById("dockTotal").textContent = `${count} 件 · ${fmt(total)}`;
+      const shipEl = document.getElementById("dockShip");
+      if (total >= FREE_SHIP) {
+        shipEl.textContent = "已達免國際運費門檻";
+        shipEl.classList.add("dock-ship--ok");
+      } else {
+        shipEl.textContent = `再差 ${fmt(FREE_SHIP - total)} 享免國際運費`;
+        shipEl.classList.remove("dock-ship--ok");
+      }
+      document.getElementById("btnOpenCheckout").disabled = count === 0;
+    }
+
+    function renderCheckoutSheet() {
+      const box = document.getElementById("cartLines");
+      const entries = Object.values(cart);
+      let total = 0;
+      box.innerHTML = entries.map((e) => {
+        const sub = e.price * e.qty;
+        total += sub;
+        return `<div class="cart-line"><span>${e.name} × ${e.qty}</span><strong style="font-family:var(--font-mono);">${fmt(sub)}</strong></div>`;
+      }).join("");
+      document.getElementById("sheetTotal").textContent = fmt(total);
+    }
+
+    // Hero size selection
+    document.getElementById("sizeGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".size-btn");
+      if (!btn) return;
+      heroSize = btn.dataset.size;
+      document.querySelectorAll(".size-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.getElementById("btnAddHero").textContent = `+ 加入清單（${heroSize}）`;
+    });
+
+    document.getElementById("btnAddHero").addEventListener("click", () => {
+      addToCart("p01-" + heroSize, `範例聯名連帽外套（${heroSize}）`, 1890);
+    });
+
+    // Category filter
+    document.getElementById("filterStrip").addEventListener("click", (e) => {
+      const tab = e.target.closest(".filter-tab");
+      if (!tab) return;
+      activeCat = tab.dataset.cat;
+      document.querySelectorAll(".filter-tab").forEach((t) => t.classList.toggle("active", t === tab));
+      renderCatalog();
+    });
+
+    // Catalog item delegation
+    document.getElementById("catalogList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const item = ITEMS.find((i) => i.id === btn.dataset.id);
+      if (!item) return;
+      if (btn.dataset.act === "add" || btn.dataset.act === "inc") {
+        addToCart(item.id, item.name, item.price);
+      } else if (btn.dataset.act === "dec") {
+        changeQty(item.id, -1);
+      }
+    });
+
+    // Checkout modal
+    document.getElementById("btnOpenCheckout").addEventListener("click", () => {
+      renderCheckoutSheet();
+      document.getElementById("checkoutModal").classList.add("open");
+    });
+
+    document.getElementById("btnCloseCheckout").addEventListener("click", () => {
+      document.getElementById("checkoutModal").classList.remove("open");
+    });
+
+    document.getElementById("btnSubmitOrder").addEventListener("click", () => {
+      const buyer = document.getElementById("inpBuyer").value.trim();
+      const last5 = document.getElementById("inpLast5").value.trim();
+      if (!buyer) {
+        showToast("請填寫收件人姓名或 IG 帳號");
+        return;
+      }
+      const total = Object.values(cart).reduce((s, e) => s + e.price * e.qty, 0);
+      savedOrders.push({ buyer, last5: last5 || "待補", total, items: Object.values(cart).map(e => `${e.name}×${e.qty}`).join("、") });
+      Object.keys(cart).forEach((k) => delete cart[k]);
+      document.getElementById("inpBuyer").value = "";
+      document.getElementById("inpLast5").value = "";
+      document.getElementById("checkoutModal").classList.remove("open");
+      renderCatalog();
+      renderDock();
+      showToast("跟團單已送出，可隨時點右上角查訂單");
+    });
+
+    // Lookup modal
+    document.getElementById("btnLookup").addEventListener("click", () => {
+      document.getElementById("lookupModal").classList.add("open");
+    });
+
+    document.getElementById("btnCloseLookup").addEventListener("click", () => {
+      document.getElementById("lookupModal").classList.remove("open");
+    });
+
+    document.getElementById("btnRunLookup").addEventListener("click", () => {
+      const q = document.getElementById("inpLookupCode").value.trim();
+      const res = document.getElementById("lookupResult");
+      if (!q) {
+        res.textContent = "請輸入姓名或匯款後五碼。";
+        return;
+      }
+      const hit = savedOrders.find((o) => o.buyer.includes(q) || o.last5 === q);
+      if (hit) {
+        res.innerHTML = `<strong style="color:var(--ok);">已登記跟團</strong>｜${hit.buyer}（末五碼：${hit.last5}）<br>商品：${hit.items}<br>總計：${fmt(hit.total)}`;
+      } else {
+        res.textContent = "目前尚未查到符合的跟團紀錄（可先加入商品並測試送出跟團單）。";
+      }
+    });
+
+    renderCatalog();
+    renderDock();
+  </script>
+</body>
+</html>

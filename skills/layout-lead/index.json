@@ -1,0 +1,8 @@
+{
+  "name": "layout-lead",
+  "role": "manager",
+  "description": "排版配方選型。Use when 分配已定、需要從 18 類排版配方選骨架版面、欄格排列或圖字配置時；關鍵詞：排版配方、骨架選型、layout 選型、18類、layout-lead。不做版面權重分配（art-director）、不做動效（motion-director）、不登記",
+  "cli": "scripts/layout-lead.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

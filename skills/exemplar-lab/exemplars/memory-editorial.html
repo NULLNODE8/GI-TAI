@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回憶牆編輯式白模 — memory-editorial</title>
+<!--
+ layout:prototype/memory-editorial 白模 candidate（2026-12-28 體量升級，grade B 待判，不自升 A）
+ 槽位：topbar / cover / toc / stats / chapter-month x3 / peak / quote / timeline / awards / footer
+ 容量：月份章 sweet 3／soft 6／hard 12；每章曲目 sweet 5／soft 10／hard 30，超量折疊長尾
+ 手機容量：單欄、目錄橫滑、月份大字 clamp 上限、標題不裁切、字級 >=13px、觸控 >=44px
+ 規則：無真照片不做空黑洞封面（封面以字體與 SVG 環紋構成）；深底峰值全頁一處；
+       強調色面積 <=5%；零左色邊框；標題零 Emoji；動效只動 transform/opacity、播一次。
+ E4 猜測：全部曲名／藝人／次數／獎項為示範假數據；章節數與峰值位置為提案，待判。
+-->
+<style>
+:root{--paper:#faf7f0;--paper-2:#f1ebdf;--ink:#171512;--ink-muted:#625d52;--peak:#14120f;--on-peak:#faf7f0;
+--accent:#c7511f;--hairline:rgba(23,21,18,.16);--serif:"Noto Serif TC","Songti TC",Georgia,serif;
+--sans:"Inter","Noto Sans TC","PingFang TC",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;
+--fs-meta:13px;--fs-body:16px;--fs-lead:18px;--fs-h2:clamp(28px,6vw,44px);--fs-h1:clamp(44px,11vw,96px);
+--fs-month:clamp(72px,18vw,168px);--sp-1:8px;--sp-2:12px;--sp-3:16px;--sp-4:24px;--sp-5:40px;--sp-6:64px;
+--pad:clamp(20px,5vw,64px);--wrap:1120px;--r:4px;--dur:190ms;--dur-reveal:640ms;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--fs-body)/1.7 var(--sans)}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 32%,transparent)}
+.meta{font-family:var(--mono);font-size:var(--fs-meta);letter-spacing:.16em;color:var(--accent);margin:0}
+.muted{color:var(--ink-muted)}.wrap{max-width:var(--wrap);margin:auto;padding-inline:var(--pad)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);
+padding:14px var(--pad);font-size:var(--fs-meta)}
+.topbar b{font-family:var(--serif);font-size:17px;letter-spacing:.08em}
+.topbar nav{display:flex;gap:var(--sp-4)}.topbar a{text-decoration:none;padding:10px 0}
+.cover{position:relative;overflow:hidden}
+.cover-in{max-width:var(--wrap);margin:auto;padding:clamp(48px,9vw,104px) var(--pad) var(--sp-6);position:relative}
+.cover h1{font:700 var(--fs-h1)/1.08 var(--serif);letter-spacing:.01em;margin:var(--sp-3) 0}
+.cover h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:var(--fs-lead);color:var(--ink-muted);max-width:34em;margin:0 0 var(--sp-5)}
+.rings{position:absolute;right:-120px;top:-80px;width:420px;height:420px;opacity:.5;pointer-events:none}
+.cover-foot{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);font-family:var(--mono);font-size:var(--fs-meta);color:var(--ink-muted)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);
+background:var(--ink);color:var(--paper);text-decoration:none;transition:transform var(--dur) var(--ease)}
+.btn.ghost{background:transparent;color:var(--ink)}.btn:active{transform:scale(.97)}
+.toc{position:sticky;top:0;z-index:10;background:var(--paper);box-shadow:0 6px 18px rgba(20,18,16,.07)}
+.toc-in{max-width:var(--wrap);margin:auto;padding:10px var(--pad);display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none}
+.toc a,.toc button{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;
+border:0;background:var(--surface);box-shadow:0 2px 10px rgba(20,18,16,.08);text-decoration:none;font-size:14px}
+.toc a:hover,.toc button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.stats{display:grid;grid-template-columns:1fr;background:var(--paper-2);border-radius:var(--r);overflow:hidden}
+.stat{padding:var(--sp-5) var(--pad)}.stat+.stat{}
+.stat b{display:block;font:700 clamp(36px,7vw,56px)/1 var(--serif)}
+.stat span{font-size:var(--fs-meta);color:var(--ink-muted);letter-spacing:.1em}
+.month-sec{max-width:var(--wrap);margin:auto;padding:var(--sp-6) var(--pad) var(--sp-5)}
+.month-head{display:grid;gap:var(--sp-3);align-items:end;margin-bottom:var(--sp-4)}
+.month-num{font:700 var(--fs-month)/.9 var(--serif);color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.month-head h2{font:700 var(--fs-h2)/1.15 var(--serif);margin:var(--sp-2) 0}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:var(--sp-3);align-items:baseline;
+padding:18px 4px}
+.rank{font-family:var(--mono);font-size:var(--fs-meta);color:var(--accent)}
+.rt b{display:block;font-family:var(--serif);font-size:19px;line-height:1.4}
+.rt small{color:var(--ink-muted);font-size:var(--fs-meta)}
+.plays{font-family:var(--mono);font-size:var(--fs-meta);color:var(--ink-muted);white-space:nowrap}
+.peak{background:var(--peak);color:var(--on-peak)}
+.peak-in{max-width:var(--wrap);margin:auto;padding:clamp(56px,10vw,112px) var(--pad)}
+.peak h2{font:700 clamp(34px,7vw,64px)/1.15 var(--serif);margin:var(--sp-3) 0;max-width:14em}
+.peak p{color:#cfc8b8;max-width:36em}.peak .btn{background:var(--accent);color:#fff}
+.quote{max-width:820px;margin:auto;padding:var(--sp-6) var(--pad);text-align:center}
+.quote blockquote{font:700 clamp(24px,5vw,38px)/1.5 var(--serif);margin:0}
+.quote blockquote::before{content:"\201C";display:block;font-size:64px;line-height:.6;color:var(--accent);margin-bottom:var(--sp-3)}
+.quote cite{display:block;margin-top:var(--sp-4);font-style:normal;font-size:var(--fs-meta);color:var(--ink-muted);letter-spacing:.12em}
+.timeline{max-width:var(--wrap);margin:auto;padding:0 var(--pad) var(--sp-6)}
+.timeline h2,.awards h2{font:700 var(--fs-h2)/1.15 var(--serif);margin:var(--sp-2) 0 var(--sp-4)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:88px 1fr;gap:var(--sp-3);padding:16px 4px}
+.tl time{font-family:var(--mono);font-size:var(--fs-meta);color:var(--accent);padding-top:4px}
+.awards{background:var(--paper-2)}
+.awards-in{max-width:var(--wrap);margin:auto;padding:var(--sp-6) var(--pad)}
+.award-grid{display:grid;gap:var(--sp-3)}
+.award{background:var(--paper);border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:var(--r);padding:var(--sp-4)}
+.award .meta{margin-bottom:var(--sp-2)}.award b{font-family:var(--serif);font-size:20px;display:block;line-height:1.4}
+.award p{margin:var(--sp-2) 0 0;color:var(--ink-muted);font-size:15px}
+footer{padding:var(--sp-5) var(--pad);font-size:var(--fs-meta);color:var(--ink-muted);
+display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);justify-content:space-between}
+.search{display:flex;gap:var(--sp-2);max-width:var(--wrap);margin:auto;padding:var(--sp-4) var(--pad) 0}
+.search input{flex:1;min-height:48px;border:0;box-shadow:0 2px 10px rgba(20,18,16,.08);border-radius:999px;padding:0 20px;
+font:inherit;background:#fff;color:var(--ink)}
+.empty{display:none;padding:var(--sp-5) var(--pad);text-align:center;color:var(--ink-muted)}
+@media(min-width:820px){
+.stats{grid-template-columns:repeat(4,1fr)}.stat+.stat{border-top:0}
+.month-head{grid-template-columns:auto 1fr;gap:var(--sp-5)}
+.award-grid{grid-template-columns:repeat(3,1fr)}.tl li{grid-template-columns:140px 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="topbar" data-node="mod:nav/topbar"><b>年度回憶牆</b>
+<nav><a href="#m12">月份</a><a href="#peak">峰值</a><a href="#awards">獎項</a></nav></header>
+
+<section class="cover" data-node="mod:hero/editorial-cover">
+<svg class="rings" viewBox="0 0 420 420" aria-hidden="true"><g fill="none" stroke="#c7511f">
+<circle cx="210" cy="210" r="60"/><circle cx="210" cy="210" r="110" opacity=".7"/>
+<circle cx="210" cy="210" r="160" opacity=".45"/><circle cx="210" cy="210" r="205" opacity=".25"/></g>
+<circle cx="210" cy="210" r="7" fill="#c7511f"/></svg>
+<div class="cover-in"><p class="meta">YEAR IN REVIEW / EDITORIAL</p>
+<h1>這一年，<br>被<em>音樂</em>記住。</h1>
+<p class="lead">每月一章、每章一首主角。榜單是證據，敘事才是主角——往下捲，逐月重聽。</p>
+<p><a class="btn" href="#m12">開始重聽</a> <a class="btn ghost" href="#awards">直接看獎項</a></p>
+<div class="cover-foot"><span>示範資料 E4</span><span>12 章節槽位</span><span>真照片全出血時才換封面圖</span></div>
+</div></section>
+
+<nav class="toc" data-node="mod:nav/toc" aria-label="章節目錄"><div class="toc-in">
+<a href="#m12">十二月</a><a href="#m11">十一月</a><a href="#m10">十月</a>
+<a href="#peak">峰值段</a><a href="#timeline">時間線</a><a href="#awards">獎項牆</a>
+</div></nav>
+
+<section class="stats" data-node="mod:stat/strip" aria-label="年度數字">
+<div class="stat"><b>1,225</b><span>總聆聽分鐘（E4）</span></div>
+<div class="stat"><b>51</b><span>場景幕數（E4）</span></div>
+<div class="stat"><b>3</b><span>現場演唱會（E4）</span></div>
+<div class="stat"><b>15</b><span>最愛專輯（E4）</span></div></section>
+
+<div class="search" data-node="mod:toolbar/search">
+<input id="q" type="search" placeholder="搜尋曲名或藝人（示範）" aria-label="搜尋曲名或藝人"></div>
+<p class="empty" id="empty">沒有符合的曲目，換個關鍵字試試。</p>
+
+<section class="month-sec" id="m12" data-node="mod:chapter/month">
+<div class="month-head"><span class="month-num" aria-hidden="true">12</span><div><p class="meta">CHAPTER 12 / 十二月</p><h2>冬夜的安可</h2><p class="muted">本章五首示範曲目，正式版由聆聽數據注入同形狀資料。</p></div></div>
+<ol class="rows"><li class="row" data-q="冬夜列車 示範藝人甲"><span class="rank">01</span><span class="rt"><b>冬夜列車</b><small>示範藝人甲</small></span><span class="plays">42 次</span></li><li class="row" data-q="雪原電台 示範藝人乙"><span class="rank">02</span><span class="rt"><b>雪原電台</b><small>示範藝人乙</small></span><span class="plays">38 次</span></li><li class="row" data-q="末班車的燈 示範藝人甲"><span class="rank">03</span><span class="rt"><b>末班車的燈</b><small>示範藝人甲</small></span><span class="plays">31 次</span></li><li class="row" data-q="暖爐邊的信 示範藝人丙"><span class="rank">04</span><span class="rt"><b>暖爐邊的信</b><small>示範藝人丙</small></span><span class="plays">27 次</span></li><li class="row" data-q="跨年倒數前 示範藝人丁"><span class="rank">05</span><span class="rt"><b>跨年倒數前</b><small>示範藝人丁</small></span><span class="plays">22 次</span></li></ol></section><section class="month-sec" id="m11" data-node="mod:chapter/month">
+<div class="month-head"><span class="month-num" aria-hidden="true">11</span><div><p class="meta">CHAPTER 11 / 十一月</p><h2>整月只聽一個人</h2><p class="muted">本章五首示範曲目，正式版由聆聽數據注入同形狀資料。</p></div></div>
+<ol class="rows"><li class="row" data-q="秋末的合唱 示範藝人戊"><span class="rank">01</span><span class="rt"><b>秋末的合唱</b><small>示範藝人戊</small></span><span class="plays">96 次</span></li><li class="row" data-q="舊車站 示範藝人戊"><span class="rank">02</span><span class="rt"><b>舊車站</b><small>示範藝人戊</small></span><span class="plays">88 次</span></li><li class="row" data-q="雨停之後 示範藝人戊"><span class="rank">03</span><span class="rt"><b>雨停之後</b><small>示範藝人戊</small></span><span class="plays">74 次</span></li><li class="row" data-q="長路漫漫 示範藝人戊"><span class="rank">04</span><span class="rt"><b>長路漫漫</b><small>示範藝人戊</small></span><span class="plays">61 次</span></li><li class="row" data-q="唯一的倖存者 示範藝人己"><span class="rank">05</span><span class="rt"><b>唯一的倖存者</b><small>示範藝人己</small></span><span class="plays">18 次</span></li></ol></section><section class="month-sec" id="m10" data-node="mod:chapter/month">
+<div class="month-head"><span class="month-num" aria-hidden="true">10</span><div><p class="meta">CHAPTER 10 / 十月</p><h2>經典回歸</h2><p class="muted">本章五首示範曲目，正式版由聆聽數據注入同形狀資料。</p></div></div>
+<ol class="rows"><li class="row" data-q="經典專輯首曲 示範藝人庚"><span class="rank">01</span><span class="rt"><b>經典專輯首曲</b><small>示範藝人庚</small></span><span class="plays">55 次</span></li><li class="row" data-q="河邊的風 示範藝人辛"><span class="rank">02</span><span class="rt"><b>河邊的風</b><small>示範藝人辛</small></span><span class="plays">50 次</span></li><li class="row" data-q="十月的信 示範藝人庚"><span class="rank">03</span><span class="rt"><b>十月的信</b><small>示範藝人庚</small></span><span class="plays">44 次</span></li><li class="row" data-q="慢車 示範藝人壬"><span class="rank">04</span><span class="rt"><b>慢車</b><small>示範藝人壬</small></span><span class="plays">33 次</span></li><li class="row" data-q="晚霞收集者 示範藝人辛"><span class="rank">05</span><span class="rt"><b>晚霞收集者</b><small>示範藝人辛</small></span><span class="plays">29 次</span></li></ol></section>
+
+<section class="peak" id="peak" data-node="mod:peak/dark-band"><div class="peak-in">
+<p class="meta">PEAK / 全頁一處</p><h2>十一月，整個月只聽一個人。</h2>
+<p>峰值段只出現一次：深底、大字、一句結論。其他月份再精彩，也退後一步襯托這一刻。</p>
+<a class="btn" href="#m11">回到十一月</a></div></section>
+
+<section class="quote" data-node="mod:quote/pull">
+<blockquote>榜單會過期，但某首歌響起時想起的那個晚上不會。</blockquote>
+<cite>編輯手記（示範文案 E4）</cite></section>
+
+<section class="timeline" id="timeline" data-node="mod:timeline/year">
+<p class="meta">TIMELINE</p><h2>這一年發生了什麼</h2>
+<ul class="tl">
+<li><time>2026-01</time><span>一月榜首並列，兩首歌各聽八次，誰也不讓誰。</span></li>
+<li><time>2026-05</time><span>五月有十一首同一組藝人的作品入榜，開始整月循環。</span></li>
+<li><time>2026-08</time><span>八月在高雄看現場，回家路上把整張專輯重聽一遍。</span></li>
+<li><time>2026-11</time><span>十一月三十首裡二十九首是同一組藝人，年度峰值誕生。</span></li>
+<li><time>2026-12</time><span>十二月在北流看現場，為這一年收尾。</span></li>
+</ul></section>
+
+<section class="awards" id="awards" data-node="mod:awards/wall"><div class="awards-in">
+<p class="meta">AWARDS</p><h2>年度獎項牆</h2>
+<div class="award-grid">
+<article class="award"><p class="meta">AWARD 01</p><b>整月制霸獎</b><p>三十首裡占二十九首，頒給十一月的示範藝人戊。</p></article>
+<article class="award"><p class="meta">AWARD 02</p><b>唯一倖存者獎</b><p>在制霸的月份裡唯一擠進榜單的一首歌。</p></article>
+<article class="award"><p class="meta">AWARD 03</p><b>慢熱長跑獎</b><p>從二月一首長到十月十首，越聽越停不下來。</p></article>
+<article class="award"><p class="meta">AWARD 04</p><b>神秘幽靈獎</b><p>合計聽了四百八十分鐘，卻幾乎不在月榜露面。</p></article>
+<article class="award"><p class="meta">AWARD 05</p><b>經典回歸獎</b><p>多年前的專輯在十月重新登上榜首。</p></article>
+<article class="award"><p class="meta">AWARD 06</p><b>現場餘韻獎</b><p>看完現場之後連續重聽三十天。</p></article>
+</div></div></section>
+
+<footer data-node="mod:footer/info"><span>memory-editorial 白模 candidate 待判</span>
+<span>全部數據為示範假數據 E4</span><span>容量：章 3/6/12、曲 5/10/30</span></footer>
+<script>
+const q=document.getElementById('q'),rows=[...document.querySelectorAll('.row')],empty=document.getElementById('empty');
+q.addEventListener('input',()=>{const v=q.value.trim();let n=0;
+rows.forEach(r=>{const hit=!v||r.dataset.q.includes(v);r.style.display=hit?'':'none';if(hit)n++});
+empty.style.display=n?'none':'block'});
+</script></body></html>

@@ -1,0 +1,8 @@
+{
+  "name": "material-lead",
+  "role": "manager",
+  "description": "新版面件歸戶查重登記。Use when 有新 layout 件、新骨架或新排版參數要判歸屬、查重、登記 candidate 時；關鍵詞：歸戶、查重、登記候選、入庫、material-lead。不做分配（art-director）、不選配方（art-director-recip",
+  "cli": "scripts/material-lead.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "web-builder",
+  "role": "manager",
+  "description": "用骨架與門禁組裝網站頁面並編譯出貨。Use when 需要建立或修改網站頁面、用 CLI 建站、查骨架效果 registry，或編譯與 QA 檢查時；關鍵詞：組頁、骨架、project.json、門禁、registry、web-builder。不做場景專案",
+  "cli": "scripts/web-builder.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

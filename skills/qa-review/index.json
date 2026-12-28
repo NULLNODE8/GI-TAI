@@ -1,0 +1,8 @@
+{
+  "name": "qa-review",
+  "role": "manager",
+  "description": "管理者子代理：驗收執行者回交",
+  "cli": "scripts/qa-review.mjs",
+  "upstream": "dispatch",
+  "outcome": "產出必須在成品上看得到"
+}

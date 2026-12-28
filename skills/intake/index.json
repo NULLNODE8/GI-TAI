@@ -1,0 +1,8 @@
+{
+  "name": "intake",
+  "role": "manager",
+  "description": "整理匯入資料成六欄整理單並清點內容量。Use when 使用者丟連結、截圖、檔案或想法要做網站，管線第一站收件整理時；關鍵詞：整理資料、餵資料、intake、intake。不做意圖決策、內容總盤、風格選擇或組頁。",
+  "cli": "scripts/intake.mjs",
+  "upstream": "planner dispatch",
+  "outcome": "產出必須在成品上看得到"
+}
